@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart City | Sign Up</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/modern_ui.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        .slideshow-master {
+            position: fixed;
+            inset: 0;
+            z-index: -10;
+            overflow: hidden;
+        }
+        .slide-unit {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transform: scale(1.1);
+            transition: opacity 1.5s ease-in-out, transform 8s linear;
+        }
+        .slide-unit.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .slide-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(248, 250, 252, 0.6) 0%, rgba(248, 250, 252, 0.8) 100%);
+            backdrop-filter: blur(2px);
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-6">
+
+    <!-- Sector-Specific Premium Background -->
+    <div class="slideshow-master">
+        <div class="slide-unit active" style="background-image: url('https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=1920&q=80');"></div>
+        <div class="slide-unit" style="background-image: url('https://images.unsplash.com/photo-1541339905195-03f4770d4077?auto=format&fit=crop&w=1920&q=80');"></div>
+        <div class="slide-unit" style="background-image: url('https://images.unsplash.com/photo-1498354178607-a79df2916198?auto=format&fit=crop&w=1920&q=80');"></div>
+        <div class="slide-unit" style="background-image: url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1920&q=80');"></div>
+        <div class="slide-unit" style="background-image: url('https://images.unsplash.com/photo-1496560235219-123cfd29c8e0?auto=format&fit=crop&w=1920&q=80');"></div>
+        <div class="slide-unit" style="background-image: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1920&q=80');"></div>
+        <div class="slide-overlay"></div>
+    </div>
+
+    <div class="max-w-6xl w-full grid md:grid-cols-2 glass-card overflow-hidden bg-white shadow-2xl border-none reveal-anim">
+        
+        <!-- Brand Side -->
+        <div class="hidden md:flex p-12 bg-gradient-to-br from-teal-600 to-blue-500 text-white flex-col justify-between relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full blur-3xl -mr-20 -mt-32"></div>
+            
+            <div class="relative z-10 space-y-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center text-white shadow-lg"><i class="fa-solid fa-id-card"></i></div>
+                    <span class="text-2xl font-black tracking-tight">Smart City</span>
+                </div>
+                <h2 class="text-4xl font-black leading-tight pt-10">Join the Smart <br>City</h2>
+                <p class="text-teal-50 font-medium text-lg leading-relaxed">Create an account to help manage the city, report problems, and see city data.</p>
+                
+                <!-- Project-Related Asset: City Life Hub (Professional Resize) -->
+                <div class="relative py-6 transform transition-all duration-700 hover:scale-105 group max-w-sm mx-auto">
+                    <div class="absolute -inset-6 bg-white/10 blur-[40px] rounded-full z-[-1] animate-pulse"></div>
+                    <img src="/images/citizen_life_hub.png" 
+                         class="w-full h-auto rounded-3xl shadow-[0_20px_50px_-10px_rgba(0,0,0,0.5)] border border-white/20 backdrop-blur-md" 
+                         alt="City Life Hub Connectivity">
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Form Side -->
+        <div class="p-8 md:p-16 flex flex-col justify-center">
+            <!-- Systematic Centered Brand Logo -->
+            <div class="flex flex-col items-center text-center mb-10">
+                <div class="w-16 h-16 rounded-3xl bg-slate-50 border border-slate-100 shadow-xl flex items-center justify-center text-blue-600 mb-4 transform transition-transform hover:scale-110 duration-500">
+                    <i class="fa-solid fa-tower-broadcast text-2xl"></i>
+                </div>
+                <span class="text-2xl font-black tracking-tighter text-slate-900 mb-6">Smart<span class="text-blue-600">City</span></span>
+                
+                <h3 class="text-2xl font-black text-slate-900 tracking-tight mb-2">Sign Up</h3>
+                <p class="text-slate-400 font-bold uppercase tracking-[0.2em] text-[10px]">Create Account</p>
+            </div>
+
+            <form id="registerForm" class="grid grid-cols-2 gap-x-6 gap-y-6">
+                <div class="space-y-2 col-span-2 sm:col-span-1">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Full Name</label>
+                    <input type="text" id="name" class="form-control-premium text-sm py-4" placeholder="Enter full name" required>
+                </div>
+
+                <div class="space-y-2 col-span-2 sm:col-span-1">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Username</label>
+                    <input type="text" id="username" class="form-control-premium text-sm py-4" placeholder="Enter username" required>
+                </div>
+
+                <div class="space-y-2 col-span-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Email Address</label>
+                    <div class="flex gap-2">
+                        <input type="email" id="email" class="form-control-premium text-sm py-4 flex-grow" placeholder="email@example.com" required>
+                        <button type="button" id="sendOtpBtn" class="bg-blue-600 text-white px-6 rounded-[14px] text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg active:scale-95">Verify</button>
+                    </div>
+                </div>
+
+                <div id="otpContainer" class="space-y-2 col-span-2 hidden reveal-anim">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Enter Verification Code</label>
+                    <input type="text" id="otp" class="form-control-premium text-sm py-4" placeholder="6-digit code">
+                </div>
+
+                <div class="space-y-2 col-span-2 sm:col-span-1">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Phone Number</label>
+                    <input type="text" id="phone" class="form-control-premium text-sm py-4" placeholder="Contact number" required>
+                </div>
+
+                <div class="space-y-2 col-span-2 sm:col-span-1">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Password</label>
+                    <div class="relative group">
+                        <input type="password" id="password" class="form-control-premium text-sm py-4 pr-12" placeholder="••••••••" required>
+                        <button type="button" id="togglePassword" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600 transition-colors">
+                            <i class="fa-solid fa-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="col-span-2 pt-8 space-y-6">
+                    <button type="submit" class="btn-premium w-full py-4 uppercase text-sm shadow-2xl font-black tracking-[0.2em]">Sign Up Now</button>
+                    
+                    <div class="flex flex-col items-center gap-6">
+                        <div class="w-full h-px bg-slate-100 relative">
+                            <span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-4 text-[10px] font-black text-slate-300 uppercase tracking-widest">Or</span>
+                        </div>
+
+                        <p class="text-slate-500 text-[11px] font-bold text-center">
+                            Already have an account? <a href="/login" class="text-blue-600 font-black hover:text-blue-700 underline underline-offset-4 decoration-2">Login Here</a>
+                        </p>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Slideshow System
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide-unit');
+        function rotateSlides() {
+            slides[currentSlide].classList.remove('active');
+            slides[currentSlide].style.transform = "scale(1.1)";
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+            slides[currentSlide].style.transform = "scale(1)";
+        }
+        setInterval(rotateSlides, 2000);
+        window.onload = () => { slides[0].style.transform = "scale(1)"; };
+
+        // Password Toggle Logic
+        const togglePassword = document.querySelector('#togglePassword');
+        const passwordInput = document.querySelector('#password');
+        const eyeIcon = document.querySelector('#eyeIcon');
+
+        togglePassword.addEventListener('click', function (e) {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            eyeIcon.classList.toggle('fa-eye');
+            eyeIcon.classList.toggle('fa-eye-slash');
+        });
+
+        // OTP System
+        const sendOtpBtn = document.querySelector('#sendOtpBtn');
+        const otpContainer = document.querySelector('#otpContainer');
+        const emailInput = document.querySelector('#email');
+
+        sendOtpBtn.addEventListener('click', async () => {
+            const email = emailInput.value;
+            if (!email) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Missing Info',
+                    text: 'Please enter your email address first.',
+                    background: '#fff'
+                });
+                return;
+            }
+
+            sendOtpBtn.disabled = true;
+            sendOtpBtn.innerText = 'Sending...';
+
+            try {
+                const res = await fetch(`/api/auth/send-otp?email=${encodeURIComponent(email)}`, {
+                    method: 'POST'
+                });
+
+                if (res.ok) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Code Sent',
+                        text: 'Please check your email for the code.',
+                        background: '#fff',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                    otpContainer.classList.remove('hidden');
+                    sendOtpBtn.innerText = 'Resend';
+                    sendOtpBtn.disabled = false;
+                } else {
+                    throw new Error('Failed to send OTP');
+                }
+            } catch (err) {
+                console.error(err);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Sending Error',
+                    text: 'Could not send the code.',
+                    background: '#fff'
+                });
+                sendOtpBtn.disabled = false;
+                sendOtpBtn.innerText = 'Verify';
+            }
+        });
+
+        document.getElementById('registerForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('name').value,
+                username: document.getElementById('username').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                password: document.getElementById('password').value,
+                otp: document.getElementById('otp').value
+            };
+
+            if (!data.otp) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Verification Needed',
+                    text: 'Please enter the code we sent.',
+                    background: '#fff'
+                });
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await res.json();
+
+                if (res.ok && result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Account Created',
+                        text: 'Your account has been set up successfully.',
+                        background: '#fff',
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => {
+                        window.location.href = '/login';
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Sign Up Error',
+                        text: result.message || 'User already exists or there was an error.',
+                        background: '#fff'
+                    });
+                }
+            } catch (err) {
+                console.error(err);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Connection Error',
+                    text: 'Cannot connect to server.',
+                    background: '#fff'
+                });
+            }
+        };
+    </script>
+</body>
+
+</html>

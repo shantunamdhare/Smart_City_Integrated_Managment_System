@@ -1,0 +1,210 @@
+<div th:fragment="profileModal" xmlns:th="http://www.thymeleaf.org">
+    <!-- Profile Edit Modal -->
+    <div id="profileEditModal"
+        class="fixed inset-0 z-[110] hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
+            <div
+                class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50 relative shrink-0">
+                <h3 class="font-bold text-lg text-primary">Edit Profile</h3>
+                <button onclick="document.getElementById('profileEditModal').classList.add('hidden')"
+                    class="text-slate-400 hover:text-red-500 absolute right-4 top-4"><i
+                        class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="flex items-center space-x-4 mb-4 border-b border-slate-100 pb-4">
+                    <div class="w-16 h-16 rounded-full overflow-hidden bg-slate-100 border border-slate-200 relative group flex-shrink-0"
+                        id="myProfileImgContainer">
+                        <img id="myProfilePreview" src="" class="w-full h-full object-cover hidden">
+                        <i id="myProfileDefault"
+                            class="fa-solid fa-user text-2xl text-slate-300 absolute inset-0 m-auto w-fit h-fit"></i>
+                    </div>
+                    <div class="flex-1 space-y-2">
+                        <label class="block text-xs font-semibold text-slate-500">Profile Picture</label>
+                        <input type="file" id="myProfileInput" accept="image/*"
+                            class="text-xs w-full text-slate-500 file:mr-4 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary file:text-white hover:file:bg-secondary cursor-pointer"
+                            onchange="previewMyProfile(this)">
+                        <button type="button" onclick="deleteMyProfilePic()"
+                            class="text-xs text-red-500 hover:text-red-700 font-semibold"><i
+                                class="fa-solid fa-trash mr-1"></i>Delete Image</button>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-b border-slate-100 pb-4">
+                        <div class="col-span-1 sm:col-span-2">
+                            <h4 class="text-sm font-bold text-primary mb-1">Personal Information</h4>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Full Name</label>
+                            <input type="text" id="myProfileName"
+                                class="w-full border border-slate-200 rounded-lg p-2 text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Phone Number</label>
+                            <input type="text" id="myProfilePhone"
+                                class="w-full border border-slate-200 rounded-lg p-2 text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all">
+                        </div>
+                        <div class="col-span-1 sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Email Address</label>
+                            <input type="email" id="myProfileEmail"
+                                class="w-full border border-slate-200 rounded-lg p-2 text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all">
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h4 class="text-sm font-bold text-primary mb-1">Security & Credentials</h4>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">New Password (leave blank to keep current)</label>
+                            <input type="password" id="myProfilePassword" placeholder="••••••••"
+                                class="w-full border border-slate-200 rounded-lg p-2 text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex justify-end space-x-3">
+                <button onclick="document.getElementById('profileEditModal').classList.add('hidden')"
+                    class="px-4 py-2 text-sm font-semibold text-slate-600 bg-white border border-slate-200 rounded-lg">Cancel</button>
+                <button onclick="saveMyProfilePic()"
+                    class="bg-primary text-white hover:bg-secondary transition-colors px-4 py-2 text-sm font-semibold rounded-lg w-24"
+                    id="saveMyProfileBtn">Upload</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openMyProfileModal() {
+            const userStr = localStorage.getItem('user');
+            if (userStr) {
+                const user = JSON.parse(userStr);
+                document.getElementById('myProfileName').value = user.name || '';
+                document.getElementById('myProfileEmail').value = user.email || '';
+                document.getElementById('myProfilePhone').value = user.phone || '';
+                document.getElementById('myProfilePassword').value = '';
+
+                const pp = user.profilePicture;
+                document.getElementById('myProfileInput').value = ''; // Reset
+                if (pp) {
+                    document.getElementById('myProfilePreview').src = pp;
+                    document.getElementById('myProfilePreview').classList.remove('hidden');
+                    document.getElementById('myProfileDefault').classList.add('hidden');
+                } else {
+                    document.getElementById('myProfilePreview').classList.add('hidden');
+                    document.getElementById('myProfileDefault').classList.remove('hidden');
+                }
+            }
+            // Close any open dropdowns if needed
+            const d1 = document.getElementById('profileDropdown');
+            if (d1) d1.classList.add('hidden');
+            document.getElementById('profileEditModal').classList.remove('hidden');
+        }
+
+        function previewMyProfile(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    document.getElementById('myProfilePreview').src = e.target.result;
+                    document.getElementById('myProfilePreview').classList.remove('hidden');
+                    document.getElementById('myProfileDefault').classList.add('hidden');
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        async function deleteMyProfilePic() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            try {
+                const res = await fetch('/api/profile/avatar', {
+                    method: 'DELETE',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (res.ok) {
+                    const updatedUser = await res.json();
+                    localStorage.setItem('user', JSON.stringify(updatedUser)); // Update local storage
+                    document.getElementById('myProfileInput').value = '';
+                    document.getElementById('myProfilePreview').classList.add('hidden');
+                    document.getElementById('myProfileDefault').classList.remove('hidden');
+                    updateHeaderAvatar(updatedUser);
+                    Swal.fire({ toast: true, position: 'bottom-end', showConfirmButton: false, timer: 3000, icon: 'success', title: 'Profile picture deleted.' });
+                } else {
+                    Swal.fire('Error', 'Failed to delete picture.', 'error');
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function saveMyProfilePic() {
+            const token = localStorage.getItem('token');
+            const fileInput = document.getElementById('myProfileInput');
+            const name = document.getElementById('myProfileName').value;
+            const email = document.getElementById('myProfileEmail').value;
+            const phone = document.getElementById('myProfilePhone').value;
+            const password = document.getElementById('myProfilePassword').value;
+
+            const btn = document.getElementById('saveMyProfileBtn');
+            btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
+
+            try {
+                // 1. Update Profile Info
+                const payload = { name, email, phone };
+                if (password && password.trim() !== "") {
+                    payload.password = password.trim();
+                }
+                const profileRes = await fetch('/api/profile', {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': 'Bearer ' + token,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (profileRes.ok) {
+                    const updatedUser = await profileRes.json();
+                    localStorage.setItem('user', JSON.stringify(updatedUser));
+                }
+
+                // 2. Upload Avatar if file selected
+                if (fileInput.files.length > 0) {
+                    const formData = new FormData();
+                    formData.append('profileImage', fileInput.files[0]);
+                    const avatarRes = await fetch('/api/profile/avatar', {
+                        method: 'POST',
+                        headers: { 'Authorization': 'Bearer ' + token },
+                        body: formData
+                    });
+                    if (avatarRes.ok) {
+                        const updatedUser = await avatarRes.json();
+                        localStorage.setItem('user', JSON.stringify(updatedUser));
+                    }
+                }
+
+                const finalUser = JSON.parse(localStorage.getItem('user'));
+                updateHeaderAvatar(finalUser);
+                Swal.fire({ toast: true, position: 'bottom-end', showConfirmButton: false, timer: 3000, icon: 'success', title: 'Profile updated successfully.' });
+                document.getElementById('profileEditModal').classList.add('hidden');
+
+            } catch (e) {
+                console.error(e);
+                Swal.fire('Error', 'Connection failed', 'error');
+            }
+            btn.disabled = false; btn.innerText = 'Save';
+        }
+
+        function updateHeaderAvatar(user) {
+            const pp = user.profilePicture;
+
+            // Try to update standard header avatars
+            const staffNameContainer = document.getElementById('staffName') || document.getElementById('adminName') || document.getElementById('citizenName');
+            if (staffNameContainer && staffNameContainer.parentElement && staffNameContainer.parentElement.previousElementSibling) {
+                const avatarContainer = staffNameContainer.parentElement.previousElementSibling; // This is the circle div
+                if (pp) {
+                    avatarContainer.innerHTML = `<img src="${pp}" class="w-full h-full object-cover rounded-full">`;
+                } else {
+                    const l = user.name ? user.name.charAt(0).toUpperCase() : (user.username ? user.username.charAt(0).toUpperCase() : 'U');
+                    avatarContainer.innerHTML = l;
+                }
+            }
+        }
+    </script>
+</div>

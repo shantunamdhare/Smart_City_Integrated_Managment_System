@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CityOS | Routing Node</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/modern_ui.css">
+</head>
+<body class="bg-slate-50 flex items-center justify-center h-screen overflow-hidden">
+    <div class="light-dot-grid"></div>
+    <div class="soft-gradient-bg"></div>
+    
+    <div class="text-center reveal-anim">
+        <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-600 to-teal-500 flex items-center justify-center text-white text-3xl mb-8 mx-auto shadow-2xl animate-pulse">
+            <i class="fa-solid fa-atom"></i>
+        </div>
+        <h2 class="text-3xl font-black text-slate-900 tracking-tight mb-4">City<span class="text-teal-600">OS</span></h2>
+        <div class="w-64 h-2 bg-slate-200 rounded-full mx-auto overflow-hidden">
+            <div class="h-full bg-blue-600 w-[40%] rounded-full shadow-lg shadow-blue-500/20 animate-[loading_1.5s_infinite]"></div>
+        </div>
+        <p class="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em] mt-8">Synchronizing Nodal Signature...</p>
+    </div>
+
+    <style>
+        @keyframes loading {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(250%); }
+        }
+    </style>
+
+    <script>
+        window.onload = function () {
+            setTimeout(() => {
+                // Check both potential keys for compatibility
+                const userStr = localStorage.getItem('currentUser') || localStorage.getItem('user');
+                if (!userStr) {
+                    window.location.href = '/login';
+                    return;
+                }
+                const user = JSON.parse(userStr);
+                
+                // Ensure the key is consistently 'currentUser'
+                localStorage.setItem('currentUser', JSON.stringify(user));
+
+                if (user.role === 'ROLE_ADMIN') {
+                    window.location.href = '/admin/dashboard';
+                } else if (user.role === 'ROLE_STAFF') {
+                    window.location.href = '/staff/dashboard';
+                } else {
+                    window.location.href = '/citizen/dashboard';
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

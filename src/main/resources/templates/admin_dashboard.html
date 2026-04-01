@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Smart City</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/modern_ui.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+    </style>
+</head>
+
+<body class="min-h-screen flex">
+
+    <!-- Cinematic Project Background -->
+    <div class="slideshow-master">
+        <div class="slide-unit active" style="background-image: url('https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=1920&q=80');"></div>
+        <div class="slide-unit" style="background-image: url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1920&q=80');"></div>
+        <div class="slide-unit" style="background-image: url('https://images.unsplash.com/photo-1573804633927-bfcbcd909acd?auto=format&fit=crop&w=1920&q=80');"></div>
+        <div class="slide-overlay" style="background: linear-gradient(135deg, rgba(248, 250, 252, 0.85) 0%, rgba(248, 250, 252, 0.95) 100%); backdrop-filter: blur(8px);"></div>
+    </div>
+
+    <div class="dashboard-pulse-bg"></div>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 hidden lg:hidden" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar-premium flex flex-col sticky top-0 h-screen z-50 self-start bg-white/90 backdrop-blur-2xl border-r border-slate-100">
+        <div class="p-8 pb-10 flex items-center gap-4">
+            <div class="w-11 h-11 rounded-[14px] bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-xl shadow-blue-500/20">
+                <i class="fa-solid fa-tower-observation text-lg"></i>
+            </div>
+            <div>
+                <span class="block font-black text-[10px] text-slate-400 uppercase tracking-[0.3em] mb-0.5">Metropolis</span>
+                <span class="block font-black text-xl text-slate-900 tracking-tighter leading-none">Smart<span class="text-blue-600">City</span></span>
+            </div>
+        </div>
+
+        <nav class="flex-1 space-y-1">
+            <a href="javascript:void(0)" class="sidebar-link active" onclick="showView('view-overview')">
+                <i class="fa-solid fa-gauge-high mr-3"></i> Overview
+            </a>
+            <a href="javascript:void(0)" class="sidebar-link" onclick="showView('view-citizens')">
+                <i class="fa-solid fa-users mr-3"></i> Citizens
+            </a>
+            <a href="javascript:void(0)" class="sidebar-link" onclick="showView('view-staff')">
+                <i class="fa-solid fa-user-shield mr-3"></i> Staff
+            </a>
+            <a href="javascript:void(0)" class="sidebar-link" onclick="showView('view-complaints')">
+                <i class="fa-solid fa-headset mr-3"></i> Problems
+            </a>
+            <a href="javascript:void(0)" class="sidebar-link" onclick="showView('view-departments')">
+                <i class="fa-solid fa-building mr-3"></i> Departments
+            </a>
+            <a href="javascript:void(0)" class="sidebar-link" onclick="showView('view-analytics')">
+                <i class="fa-solid fa-chart-pie mr-3"></i> Analytics
+            </a>
+        </nav>
+
+        <div class="mt-auto p-6 border-t border-slate-100">
+            <button onclick="logout()" class="sidebar-link w-full justify-start hover:text-red-500 hover:bg-red-50 !m-0 !px-4">
+                <i class="fa-solid fa-power-off mr-3"></i>
+                <span class="text-xs font-bold uppercase tracking-widest">Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col relative min-h-screen">
+        
+        <!-- Header -->
+        <header class="h-20 sticky top-0 bg-white/30 backdrop-blur-xl border-b border-white/20 flex items-center justify-between px-4 md:px-8 z-40">
+            <div class="flex items-center gap-4">
+                <button class="lg:hidden w-10 h-10 flex items-center justify-center bg-slate-100 rounded-xl text-slate-600" onclick="toggleSidebar()">
+                    <i class="fa-solid fa-bars-staggered"></i>
+                </button>
+                <h1 class="text-lg md:text-xl font-black text-slate-900 tracking-tight" id="view-title">Admin Dashboard</h1>
+            </div>
+            
+            <div class="flex items-center gap-6">
+                <!-- Notification Bell -->
+                <div class="relative">
+                    <button class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-400 hover:text-blue-600 hover:bg-white transition-all active:scale-95" onclick="toggleDropdown(event, 'notificationPanel')">
+                        <i class="fa-solid fa-bell"></i>
+                        <span id="notifBadge" class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[8px] font-black rounded-full flex items-center justify-center hidden">0</span>
+                    </button>
+                    <div id="notificationPanel" class="profile-dropdown w-[320px] max-h-[400px] overflow-y-auto no-scrollbar absolute right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-100 z-50">
+                        <div class="p-4 border-b border-slate-50 flex justify-between items-center bg-slate-50/50">
+                            <h4 class="text-[10px] font-black text-slate-900 uppercase tracking-widest">System Logs</h4>
+                            <button class="text-[9px] font-bold text-blue-600 hover:underline" onclick="markAllAsRead()">CLEAR LOGS</button>
+                        </div>
+                        <div id="notificationList" class="p-2 space-y-1">
+                            <p class="text-center py-8 text-[9px] font-bold text-slate-400 uppercase italic">No new logs.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 px-3 md:px-4 py-2 rounded-xl cursor-pointer hover:bg-slate-100 transition-all group active:scale-95" onclick="showAdminProfile()" id="adminProfileBtn">
+                    <div class="w-8 h-8 rounded bg-blue-100 flex items-center justify-center text-xs font-black text-blue-600 overflow-hidden pointer-events-none" id="adminHeaderAvatar">
+                        <span id="adminInitial">A</span>
+                    </div>
+                    <div class="text-left pointer-events-none hidden sm:block">
+                        <p class="text-[10px] font-black text-slate-900 leading-none" id="adminName">Admin User</p>
+                        <p class="text-[9px] text-slate-500 uppercase font-black tracking-widest mt-1">Full Access</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Content Container -->
+        <div class="flex-1 p-4 md:p-8 space-y-8 relative z-10">
+            
+            <!-- Overview Section -->
+            <div id="view-overview" class="view-section active space-y-10">
+                <!-- Hero Highlight: Integrated Orchestration Hub -->
+                <div class="glass-card p-6 md:p-12 bg-gradient-to-br from-blue-700 via-blue-800 to-slate-900 relative overflow-hidden group shadow-2xl border-none">
+                    <div class="absolute top-0 right-0 w-96 h-96 bg-blue-500/20 rounded-full blur-[100px] -mr-32 -mt-32 animate-pulse"></div>
+                    <div class="absolute bottom-0 left-0 w-64 h-64 bg-teal-500/10 rounded-full blur-[80px] -ml-20 -mb-20"></div>
+                    
+                    <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-12">
+                        <div class="space-y-6 flex-1">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 backdrop-blur-md">
+                                <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-ping"></span>
+                                <span class="text-[9px] font-black text-white uppercase tracking-widest">System Active</span>
+                            </div>
+                            <h2 class="text-3xl md:text-5xl font-black mb-4 leading-tight text-white tracking-tighter">Smart City <br>Control Center</h2>
+                            <p class="text-sm md:text-lg text-blue-100/70 font-medium mb-8 max-w-xl">Manage electricity, water, and traffic from one place.</p>
+                            <div class="flex flex-col sm:flex-row gap-4">
+                                <button class="bg-white px-10 py-4 rounded-2xl font-black text-blue-700 shadow-xl hover:translate-y-[-2px] transition-all text-xs uppercase tracking-widest" onclick="showView('view-analytics')">View Data</button>
+                                <button type="button" id="adminSyncBtn" class="bg-blue-500/20 backdrop-blur-xl px-10 py-4 rounded-2xl font-bold border border-white/20 text-white flex items-center justify-center gap-2 hover:bg-white/10 transition-all text-xs uppercase tracking-widest" onclick="syncSystem()">
+                                     <i class="fa-solid fa-cloud-arrow-up"></i> Save Updates
+                                 </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Visual Node Element -->
+                        <div class="hidden lg:block relative">
+                            <div class="w-64 h-64 rounded-[3rem] bg-white/5 border border-white/10 backdrop-blur-2xl flex items-center justify-center relative overflow-hidden group-hover:border-white/30 transition-all duration-700">
+                                <div class="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-teal-500/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                                <i class="fa-solid fa-tower-observation text-7xl text-white/20 group-hover:text-white/40 transition-all duration-700 group-hover:scale-110"></i>
+                                <!-- Floating Data Points -->
+                                <div class="absolute top-10 left-10 w-2 h-2 rounded-full bg-blue-400 shadow-[0_0_15px_#60A5FA] animate-bounce"></div>
+                                <div class="absolute bottom-12 right-14 w-1.5 h-1.5 rounded-full bg-teal-400 shadow-[0_0_10px_#2DD4BF] animate-pulse" style="animation-delay: 1s"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Industrial Sector Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+                    <div class="glass-card p-6 bg-white border-blue-100">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="stat-icon icon-blue w-12 h-12"><i class="fa-solid fa-bolt"></i></div>
+                            <span class="text-[8px] font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded">WORKING</span>
+                        </div>
+                        <h4 class="text-sm font-extrabold text-slate-800">Electricity</h4>
+                        <p class="text-[10px] text-slate-400 mt-1 uppercase font-black">98.4% Power</p>
+                    </div>
+                    <div class="glass-card p-6 bg-white border-blue-100">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="stat-icon icon-blue w-12 h-12"><i class="fa-solid fa-faucet"></i></div>
+                            <span class="text-[8px] font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded">WORKING</span>
+                        </div>
+                        <h4 class="text-sm font-extrabold text-slate-800">Water</h4>
+                        <p class="text-[10px] text-slate-400 mt-1 uppercase font-black">Normal Pressure</p>
+                    </div>
+                    <div class="glass-card p-6 bg-white border-teal-100">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="stat-icon icon-teal w-12 h-12"><i class="fa-solid fa-recycle"></i></div>
+                            <span class="text-[8px] font-bold text-teal-600 bg-teal-50 px-2 py-1 rounded">CLEANING</span>
+                        </div>
+                        <h4 class="text-sm font-extrabold text-slate-800">Trash</h4>
+                        <p class="text-[10px] text-slate-400 mt-1 uppercase font-black">12 Trucks Active</p>
+                    </div>
+                    <div class="glass-card p-6 bg-white border-amber-100">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="stat-icon icon-amber w-12 h-12"><i class="fa-solid fa-traffic-light"></i></div>
+                            <span class="text-[8px] font-bold text-amber-600 bg-amber-50 px-2 py-1 rounded">BUSY</span>
+                        </div>
+                        <h4 class="text-sm font-extrabold text-slate-800">Traffic</h4>
+                        <p class="text-[10px] text-slate-400 mt-1 uppercase font-black">Cars Moving</p>
+                    </div>
+                    <div class="glass-card p-6 bg-white border-teal-100">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="stat-icon icon-teal w-12 h-12"><i class="fa-solid fa-wind"></i></div>
+                            <span class="text-[8px] font-bold text-teal-600 bg-teal-50 px-2 py-1 rounded">CLEAR</span>
+                        </div>
+                        <h4 class="text-sm font-extrabold text-slate-800">Air</h4>
+                        <p class="text-[10px] text-slate-400 mt-1 uppercase font-black">Score: 42 (Safe)</p>
+                    </div>
+                </div>
+
+                <!-- Main Stats Row -->
+                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-8 mb-12">
+                    <div class="glass-card p-6 bg-white border-slate-100">
+                        <div class="flex justify-between mb-4"><span class="text-[9px] font-black text-slate-400 uppercase">Total Citizens</span><i class="fa-solid fa-users text-blue-500"></i></div>
+                        <h4 class="text-2xl font-black text-slate-900" id="stat-totalCitizens">0</h4>
+                    </div>
+                    <div class="glass-card p-6 bg-white border-slate-100">
+                        <div class="flex justify-between mb-4"><span class="text-[9px] font-black text-slate-400 uppercase">Total Problems</span><i class="fa-solid fa-clipboard-list text-slate-500"></i></div>
+                        <h4 class="text-2xl font-black text-slate-900" id="stat-totalComplaints">0</h4>
+                    </div>
+                    <div class="glass-card p-6 bg-white border-slate-100">
+                        <div class="flex justify-between mb-4"><span class="text-[9px] font-black text-slate-400 uppercase">Fixed Problems</span><i class="fa-solid fa-circle-check text-teal-500"></i></div>
+                        <h4 class="text-2xl font-black text-slate-900" id="stat-resolvedComplaints">0</h4>
+                    </div>
+                    <div class="glass-card p-6 bg-white border-slate-100">
+                        <div class="flex justify-between mb-4"><span class="text-[9px] font-black text-slate-400 uppercase">Waiting Problems</span><i class="fa-solid fa-clock-rotate-left text-amber-500"></i></div>
+                        <h4 class="text-2xl font-black text-slate-900" id="stat-pendingComplaints">0</h4>
+                    </div>
+                    <div class="glass-card p-6 bg-white border-slate-100">
+                        <div class="flex justify-between mb-4"><span class="text-[9px] font-black text-slate-400 uppercase">Total Departments</span><i class="fa-solid fa-building text-indigo-500"></i></div>
+                        <h4 class="text-2xl font-black text-slate-900" id="stat-totalDepartments">0</h4>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 space-y-8">
+                        <div class="glass-card p-10 bg-white">
+                            <h3 class="text-sm font-black text-slate-900 uppercase tracking-widest mb-10">Growth Data</h3>
+                            <div class="chart-container"><canvas id="overviewChart"></canvas></div>
+                        </div>
+                        <div class="glass-card p-10 bg-white">
+                            <h3 class="text-sm font-black text-slate-900 uppercase tracking-widest mb-10">Recent Work</h3>
+                            <div class="space-y-6" id="recentActivityList"></div>
+                        </div>
+                    </div>
+                    <div class="glass-card p-10 bg-white h-fit">
+                        <h3 class="text-sm font-black text-slate-900 uppercase tracking-widest mb-10">System Health</h3>
+                        <div class="space-y-10" id="systemHealthStats"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics View -->
+            <div id="view-analytics" class="view-section space-y-10">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="glass-card p-6 bg-white border-l-4 border-blue-500">
+                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Working Rating</p>
+                        <h4 class="text-3xl font-black text-slate-900">94.2%</h4>
+                        <p class="text-[9px] font-bold text-teal-600 mt-2"><i class="fa-solid fa-arrow-up mr-1"></i> 2.4% vs last month</p>
+                    </div>
+                    <div class="glass-card p-6 bg-white border-l-4 border-amber-500">
+                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Avg. Time to Fix</p>
+                        <h4 class="text-3xl font-black text-slate-900">4.5 Hrs</h4>
+                        <p class="text-[9px] font-bold text-red-600 mt-2"><i class="fa-solid fa-arrow-down mr-1"></i> 15m vs last month</p>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <div class="glass-card p-10 bg-white">
+                        <h3 class="text-sm font-black text-slate-900 uppercase tracking-widest mb-10">Problem Status</h3>
+                        <div class="chart-container"><canvas id="statusDistributionChart"></canvas></div>
+                    </div>
+                    <div class="glass-card p-10 bg-white">
+                        <h3 class="text-sm font-black text-slate-900 uppercase tracking-widest mb-10">Department Work</h3>
+                        <div class="chart-container"><canvas id="deptPerformanceChart"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <div class="glass-card p-10 bg-white">
+                        <h3 class="text-sm font-black text-slate-900 uppercase tracking-widest mb-10">Monthly Problems</h3>
+                        <div class="chart-container"><canvas id="monthlyTrendChart"></canvas></div>
+                    </div>
+                    <div class="glass-card p-10 bg-white">
+                        <h3 class="text-sm font-black text-slate-900 uppercase tracking-widest mb-10">Problem Priority</h3>
+                        <div class="chart-container"><canvas id="priorityDistributionChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Citizens View -->
+            <div id="view-citizens" class="view-section space-y-10">
+                <div class="glass-card p-10 bg-white">
+                    <div class="flex justify-between items-center mb-10"><h3 class="text-sm font-black text-slate-900 uppercase tracking-widest">Citizen List</h3><button class="btn-premium px-6 py-2" onclick="showAddUserModal('CITIZEN')"><i class="fa-solid fa-plus"></i> Add Citizen</button></div>
+                    <div class="overflow-x-auto"><table class="premium-table"><thead><tr><th>ID</th><th>Name</th><th>Connection</th><th>Points</th><th>Status</th><th class="text-right">Actions</th></tr></thead><tbody id="citizensTableBody"></tbody></table></div>
+                </div>
+            </div>
+
+            <!-- Staff View -->
+            <div id="view-staff" class="view-section space-y-10">
+                <div class="glass-card p-10 bg-white">
+                    <div class="flex justify-between items-center mb-10"><h3 class="text-sm font-black text-slate-900 uppercase tracking-widest">Staff List</h3><button class="btn-premium px-6 py-2" onclick="showAddUserModal('STAFF')"><i class="fa-solid fa-plus"></i> Add Staff</button></div>
+                    <div class="overflow-x-auto"><table class="premium-table"><thead><tr><th>ID</th><th>Name</th><th>Sector</th><th>Work Status</th><th class="text-right">Actions</th></tr></thead><tbody id="staffTableBody"></tbody></table></div>
+                </div>
+            </div>
+
+            <!-- Complaints View -->
+            <div id="view-complaints" class="view-section space-y-10">
+                <div class="glass-card p-10 bg-white">
+                    <div class="flex justify-between items-center mb-10">
+                        <h3 class="text-sm font-black text-slate-900 uppercase tracking-widest">Problem Logs</h3>
+                        <div class="flex items-center gap-4">
+                            <div id="deptFilterBadge" class="hidden flex items-center gap-2 px-3 py-1.5 bg-blue-50 text-blue-600 rounded-lg border border-blue-100">
+                                <span class="text-[9px] font-black uppercase tracking-widest" id="activeDeptFilterName"></span>
+                                <button onclick="clearDeptFilter()" class="hover:text-red-500"><i class="fa-solid fa-circle-xmark"></i></button>
+                            </div>
+                            <select id="complaintFilter" class="bg-slate-50 border border-slate-200 rounded-lg px-4 py-2 text-xs font-black text-slate-800 outline-none" onchange="loadComplaints()">
+                                <option value="ALL">ALL DATA</option>
+                                <option value="PENDING">PENDING</option>
+                                <option value="ASSIGNED">WORKING</option>
+                                <option value="IN_PROGRESS">IN PROGRESS</option>
+                                <option value="RESOLVED">RESOLVED</option>
+                                <option value="REJECTED">REJECTED</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto"><table class="premium-table"><thead><tr><th>ID</th><th>Subject</th><th>Citizen</th><th>Staff</th><th>Priority</th><th>Status</th><th class="text-right">Action</th></tr></thead><tbody id="complaintsTableBody"></tbody></table></div>
+                </div>
+            </div>
+
+
+
+<!-- Broadcasts functionality removed -->
+
+            <!-- Departments View -->
+            <div id="view-departments" class="view-section space-y-10">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="departmentStatsContainer">
+                    <!-- Department cards will be injected here -->
+                </div>
+                
+                <div class="glass-card p-10 bg-white">
+                    <h3 class="text-sm font-black text-slate-900 uppercase tracking-widest mb-8">Department Overview List</h3>
+                    <div class="overflow-x-auto">
+                        <table class="premium-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Department Name</th>
+                                    <th>Description</th>
+                                    <th>Total Complaints</th>
+                                </tr>
+                            </thead>
+                            <tbody id="departmentTableBody">
+                                <!-- Data will be injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+
+    </main>
+
+    <!-- Modals -->
+    <div id="userModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm hidden">
+        <div class="glass-card w-[550px] p-8 space-y-6 bg-white shadow-2xl border-none max-h-[95vh] overflow-y-auto no-scrollbar">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-black text-slate-900 uppercase tracking-widest" id="modalTitle">Setup Account</h3>
+                <button onclick="closeModal('userModal')" class="text-slate-400 hover:text-slate-600 transition-all"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <form id="userForm" class="space-y-4">
+                <input type="hidden" name="id" id="userId">
+                <input type="hidden" name="role" id="userRole">
+
+                <div class="flex items-center gap-6 pb-4 border-b border-slate-100" id="userAvatarSection">
+                    <div class="relative group cursor-pointer" onclick="document.getElementById('userAvatarInput').click()">
+                        <div class="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-300 text-xl overflow-hidden border border-slate-200" id="userModalAvatarPreview">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl text-[8px] font-black text-white uppercase">Change</div>
+                    </div>
+                    <div class="flex-1 space-y-3">
+                        <label class="text-[9px] font-black text-slate-500 uppercase tracking-widest">User Photo</label>
+                        <div class="flex gap-2">
+                            <input type="file" name="profileImage" id="userAvatarInput" accept="image/*" class="hidden">
+                            <button type="button" onclick="document.getElementById('userAvatarInput').click()" class="bg-blue-50 text-blue-600 px-4 py-2 rounded-xl text-[9px] font-black uppercase hover:bg-blue-100 transition-all flex-1">Upload Photo</button>
+                            <button type="button" onclick="removeUserAvatar()" id="removeUserAvatarBtn" class="bg-red-50 text-red-500 px-4 py-2 rounded-xl text-[9px] font-black uppercase hover:bg-red-100 transition-all hidden shadow-sm">Remove</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="space-y-1.5">
+                    <label class="text-[9px] uppercase font-black text-slate-400 tracking-wider">Identity Name</label>
+                    <input type="text" name="name" id="userName" class="form-control-premium text-sm py-3" required>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <label class="text-[9px] uppercase font-black text-slate-400 tracking-wider">Email</label>
+                        <input type="email" name="email" id="userEmail" class="form-control-premium text-sm py-3" required>
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="text-[9px] uppercase font-black text-slate-400 tracking-wider">Phone</label>
+                        <input type="text" name="phone" id="userPhone" class="form-control-premium text-sm py-3">
+                    </div>
+                </div>
+
+                <div class="space-y-1.5" id="deptField">
+                    <label class="text-[9px] uppercase font-black text-slate-400 tracking-wider">Section</label>
+                    <select name="department" id="userDept" class="form-control-premium text-sm py-3"></select>
+                </div>
+
+                <div class="space-y-1.5" id="pwdField">
+                    <label class="text-[9px] uppercase font-black text-slate-400 tracking-wider" id="userPasswordLabel">Password</label>
+                    <div class="relative">
+                        <input type="password" name="password" id="userPassword" class="form-control-premium text-sm py-3 pr-12">
+                        <button type="button" onclick="togglePassword('userPassword')" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600 transition-colors">
+                            <i class="fa-solid fa-eye" id="userPassword-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 pt-4">
+                    <button type="submit" class="btn-premium flex-1 py-3.5">Save Account</button>
+                    <button type="button" onclick="closeModal('userModal')" class="bg-slate-50 border border-slate-100 px-6 rounded-xl text-slate-500 font-bold text-[10px] uppercase hover:bg-slate-100 transition-all">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Profile Details Modal -->
+    <div id="profileModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm hidden">
+        <div class="glass-card w-[450px] p-10 space-y-8 bg-white shadow-2xl border-none relative">
+            <button onclick="closeModal('profileModal')" class="absolute top-6 right-6 text-slate-400 hover:text-slate-600 transition-all"><i class="fa-solid fa-xmark text-xl"></i></button>
+            
+            <div class="flex flex-col items-center space-y-4">
+                <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-blue-600 to-teal-500 flex items-center justify-center text-white text-4xl font-black shadow-2xl shadow-blue-500/20 overflow-hidden" id="modalAdminAvatar">
+                    <span id="modalAdminInitial">A</span>
+                </div>
+                <div class="text-center">
+                    <h3 class="text-2xl font-black text-slate-900 tracking-tight" id="modalAdminName">Admin User</h3>
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mt-1">City Manager</p>
+                </div>
+            </div>
+            
+            <div class="space-y-4 divide-y divide-slate-100">
+                <div class="pt-4 flex justify-between items-center">
+                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Email</span>
+                    <span class="text-xs font-bold text-slate-700" id="modalAdminEmail">admin@cityos.gov</span>
+                </div>
+                <div class="pt-4 flex justify-between items-center">
+                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Phone</span>
+                    <span class="text-xs font-bold text-slate-700" id="modalAdminPhone">Not Disclosed</span>
+                </div>
+                <div class="pt-4 flex justify-between items-center">
+                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Access Level</span>
+                    <span class="badge-glass badge-blue">Full Access</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-3 pt-4">
+                <button onclick="toggleEditProfile()" class="btn-premium w-full py-4 text-xs">EDIT PROFILE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mission Intelligence Modal -->
+    <div id="complaintDetailModal" class="fixed inset-0 z-[110] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm hidden">
+        <div class="glass-card w-[600px] p-10 space-y-8 bg-white shadow-2xl border-none max-h-[90vh] overflow-y-auto no-scrollbar">
+            <div class="flex justify-between items-center pb-6 border-b border-slate-50">
+                <div>
+                    <h3 class="text-xl font-black text-slate-900 uppercase tracking-widest">Problem Details</h3>
+                    <p class="text-[9px] text-slate-400 font-black uppercase tracking-[0.2em] mt-1" id="detailRefId">Case ID: #0000</p>
+                </div>
+                <button onclick="closeModal('complaintDetailModal')" class="text-slate-400 hover:text-slate-600 transition-all"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            
+            <div class="space-y-8">
+                <div class="grid grid-cols-2 gap-8">
+                    <div class="space-y-2"><label class="text-[10px] uppercase font-black text-slate-400">Subject</label><p id="detailTitle" class="text-md font-bold text-slate-800"></p></div>
+                    <div class="space-y-2"><label class="text-[10px] uppercase font-black text-slate-400">Department</label><p id="detailDept" class="text-md font-bold text-blue-600"></p></div>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-[10px] uppercase font-black text-slate-400">Location</label>
+                    <div class="flex items-center gap-3 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                        <i class="fa-solid fa-location-dot text-blue-500"></i>
+                        <p id="detailLocation" class="text-sm font-bold text-slate-700"></p>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-[10px] uppercase font-black text-slate-400">Problem Info</label>
+                    <div class="p-6 bg-slate-50/50 rounded-2xl border border-slate-100 min-h-[100px]">
+                        <p id="detailDesc" class="text-sm text-slate-600 leading-relaxed font-medium"></p>
+                    </div>
+                </div>
+
+                <!-- Visual Evidence Node -->
+                <div id="detailImageContainer" class="space-y-2 hidden">
+                    <label class="text-[10px] uppercase font-black text-slate-400">Problem Photo</label>
+                    <div class="w-full aspect-video rounded-3xl bg-slate-100 border border-slate-200 overflow-hidden shadow-inner group">
+                        <img id="detailImage" src="" alt="Incident Evidence" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    </div>
+                </div>
+
+                <!-- Resolution Proof Display -->
+                <div id="detailWorkProofContainer" class="space-y-2 hidden pt-4 border-t border-slate-50">
+                    <label class="text-[10px] uppercase font-black text-blue-600 tracking-widest">Work Photo</label>
+                    <div class="w-full aspect-[21/9] rounded-2xl bg-blue-50 border border-blue-100 overflow-hidden shadow-inner group">
+                        <img id="detailWorkProof" src="" alt="Work Proof" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    </div>
+                </div>
+
+                <!-- Citizen Feedback Node -->
+                <div id="detailFeedbackNode" class="space-y-6 pt-6 border-t border-slate-50 hidden">
+                    <div class="flex items-center justify-between">
+                        <label class="text-[10px] uppercase font-black text-slate-400 tracking-widest">Citizen Feedback</label>
+                        <div id="detailRatingStars" class="flex gap-1 text-amber-400 text-xs">
+                            <!-- Stars injected here -->
+                        </div>
+                    </div>
+                    <div class="p-6 bg-blue-50/50 rounded-2xl border border-blue-100/50">
+                        <p class="text-[8px] uppercase font-black text-blue-600 mb-2 opacity-60">Work Checked</p>
+                        <p id="detailFeedbackComments" class="text-sm text-slate-600 leading-relaxed font-semibold italic">---</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-4 pt-6 border-t border-slate-50">
+                <button id="detailAssignBtn" class="btn-premium flex-1 py-4 uppercase font-black tracking-widest text-xs">Assign Work</button>
+                <button onclick="closeModal('complaintDetailModal')" class="bg-slate-50 px-8 rounded-xl text-slate-500 font-bold text-[10px] uppercase hover:bg-slate-100 transition-all">Dismiss</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orchestration Modal (RESTORED) -->
+    <div id="assignModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm hidden">
+        <div class="glass-card w-[500px] p-10 space-y-8 bg-white shadow-2xl border-none">
+            <div class="flex justify-between items-center"><h3 class="text-xl font-black text-slate-900 uppercase tracking-widest">Assign Task</h3><span id="assignTitle" class="text-[10px] font-black text-blue-600 bg-blue-50 px-3 py-1 rounded-full uppercase">Staff Assignment</span></div>
+            <form id="assignForm" class="space-y-6">
+                <input type="hidden" id="complaintId">
+                <div class="space-y-2"><label class="text-[10px] uppercase font-bold text-slate-500">Assign Staff</label><select id="staffSelect" class="form-control-premium"></select></div>
+                <div class="space-y-2"><label class="text-[10px] uppercase font-bold text-slate-500">Task Priority</label><select id="prioritySelect" class="form-control-premium"><option value="NORMAL">NORMAL</option><option value="HIGH">HIGH</option><option value="CRITICAL">CRITICAL</option></select></div>
+                <div class="space-y-2"><label class="text-[10px] uppercase font-bold text-slate-500">Notes</label><textarea id="adminNotes" class="form-control-premium min-h-[100px]"></textarea></div>
+                <div class="flex gap-4 pt-4"><button type="submit" class="btn-premium flex-1 py-4">Assign Now</button><button type="button" onclick="closeModal('assignModal')" class="bg-slate-100 px-8 rounded-xl text-slate-600 font-bold text-xs uppercase hover:bg-slate-200 transition-all">Cancel</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="editProfileModal" class="fixed inset-0 z-[110] flex items-center justify-center bg-slate-900/60 backdrop-blur-md hidden">
+        <div class="glass-card w-[500px] p-10 space-y-8 bg-white shadow-2xl border-none">
+            <h3 class="text-xl font-black text-slate-900 uppercase tracking-widest">Edit Admin Profile</h3>
+            <form id="adminProfileForm" class="space-y-6">
+                <div class="flex items-center gap-6 pb-4 border-b border-slate-100">
+                    <div class="relative group cursor-pointer" onclick="document.getElementById('adminAvatarInput').click()">
+                        <div class="w-20 h-20 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-300 text-2xl overflow-hidden border border-slate-200" id="editAvatarPreview">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl text-[8px] font-black text-white uppercase">Change</div>
+                    </div>
+                    <div class="flex-1 space-y-2">
+                        <label class="text-[10px] font-black text-slate-500 uppercase">Profile Photo Selection</label>
+                        <input type="file" id="adminAvatarInput" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:bg-blue-50 file:text-blue-600 hover:file:bg-blue-100 transition-all">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-2 col-span-2">
+                        <label class="text-[10px] uppercase font-bold text-slate-500">Full Name</label>
+                        <input type="text" id="editAdminName" name="name" class="form-control-premium" required>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] uppercase font-bold text-slate-500">Phone</label>
+                        <input type="text" id="editAdminPhone" name="phone" class="form-control-premium">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] uppercase font-bold text-slate-500">Email</label>
+                        <input type="email" id="editAdminEmail" name="email" class="form-control-premium" required>
+                    </div>
+                    <div class="space-y-2 col-span-2">
+                        <label class="text-[10px] uppercase font-bold text-slate-500">Update Password (Optional)</label>
+                        <div class="relative">
+                            <input type="password" id="editAdminPassword" name="password" class="form-control-premium pr-12" placeholder="••••••••">
+                            <button type="button" onclick="togglePassword('editAdminPassword')" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600 transition-colors">
+                                <i class="fa-solid fa-eye" id="editAdminPassword-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 pt-4">
+                    <button type="submit" class="btn-premium flex-1 py-4">UPDATE PROFILE</button>
+                    <button type="button" onclick="closeModal('editProfileModal')" class="bg-slate-100 px-8 rounded-xl text-slate-600 font-bold text-xs uppercase hover:bg-slate-200 transition-all">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let charts = {};
+
+        function getHeaders() {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user || !user.token) return {};
+            return { 'Authorization': 'Bearer ' + user.token };
+        }
+
+        // Slideshow System
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide-unit');
+        function rotateSlides() {
+            if (slides.length < 2) return;
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }
+        setInterval(rotateSlides, 8000); // Cinematic rotation every 8s
+
+        document.addEventListener('DOMContentLoaded', () => {
+             const user = JSON.parse(localStorage.getItem('currentUser'));
+             if(!user || user.role !== 'ROLE_ADMIN') { window.location.href = '/login'; return; }
+             if (document.getElementById('adminName')) {
+                 document.getElementById('adminName').textContent = user.name || user.username || 'System Admin';
+             }
+             updateAllAvatars(user);
+
+             loadSummary(); loadActivity(); loadHealth(); loadDepts(); initCharts();
+             loadNotifications();
+             setInterval(loadNotifications, 30000); // Pulse check every 30s
+        });
+
+        function toggleSidebar() {
+            const s = document.getElementById('sidebar');
+            const b = document.getElementById('sidebarBackdrop');
+            if(s.classList.contains('show')) {
+                s.classList.remove('show');
+                b.classList.add('hidden');
+            } else {
+                s.classList.add('show');
+                b.classList.remove('hidden');
+            }
+        }
+
+        function updateAllAvatars(user) {
+            if (!user) return;
+            const initial = (user.name && user.name.length > 0) ? user.name.charAt(0).toUpperCase() : (user.username ? user.username.charAt(0).toUpperCase() : 'U');
+            const adminHeaderAvatar = document.getElementById('adminHeaderAvatar');
+            const modalAdminAvatar = document.getElementById('modalAdminAvatar');
+            const editAvatarPreview = document.getElementById('editAvatarPreview');
+
+            const imgHtml = user.profilePicture ? `<img src="${user.profilePicture}" class="w-full h-full object-cover">` : `<span class="uppercase">${initial}</span>`;
+            
+            if(adminHeaderAvatar) adminHeaderAvatar.innerHTML = imgHtml;
+            if(modalAdminAvatar) modalAdminAvatar.innerHTML = imgHtml;
+            if(editAvatarPreview) editAvatarPreview.innerHTML = user.profilePicture ? imgHtml : `<i class="fa-solid fa-user"></i>`;
+        }
+
+        function showAdminProfile() {
+            console.log("Accessing terminal profile...");
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if(user) {
+                document.getElementById('modalAdminName').textContent = user.name || 'Admin User';
+                document.getElementById('modalAdminEmail').textContent = user.email || 'N/A';
+                document.getElementById('modalAdminPhone').textContent = user.phone || 'N/A';
+                updateAllAvatars(user);
+                document.getElementById('profileModal').classList.remove('hidden');
+            }
+        }
+
+        function toggleEditProfile() {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            document.getElementById('editAdminName').value = user.name;
+            document.getElementById('editAdminEmail').value = user.email || '';
+            document.getElementById('editAdminPhone').value = user.phone || '';
+            document.getElementById('editAdminPassword').value = '';
+            document.getElementById('profileModal').classList.add('hidden');
+            document.getElementById('editProfileModal').classList.remove('hidden');
+        }
+
+        document.getElementById('adminAvatarInput').onchange = function(e) {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('editAvatarPreview').innerHTML = `<img src="${e.target.result}" class="w-full h-full object-cover">`;
+                };
+                reader.readAsDataURL(this.files[0]);
+            }
+        };
+
+        document.getElementById('adminProfileForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            const avatarInput = document.getElementById('adminAvatarInput');
+            
+            try {
+                // 1. Update Profile Info
+                const res = await fetch('/api/profile/hub/update', {
+                    method: 'PUT',
+                    headers: { ...getHeaders(), 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (res.ok) {
+                    let updatedUser = await res.json();
+                    
+                    // 2. Upload Avatar if selected
+                    if (avatarInput.files.length > 0) {
+                        const avatarData = new FormData();
+                        avatarData.append('profileImage', avatarInput.files[0]);
+                        const avatarRes = await fetch('/api/profile/hub/avatar', {
+                            method: 'POST',
+                            headers: getHeaders(),
+                            body: avatarData
+                        });
+                        if (avatarRes.ok) {
+                            updatedUser = await avatarRes.json();
+                        }
+                    }
+                    
+                    localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+                    document.getElementById('adminName').textContent = updatedUser.name;
+                    updateAllAvatars(updatedUser);
+                    
+                    Swal.fire({ icon: 'success', title: 'Profile Synchronized', background: '#fff' });
+                    closeModal('editProfileModal');
+                }
+            } catch (err) {
+                console.error(err);
+                Swal.fire({ icon: 'error', title: 'Update Failed', text: 'Connection to municipal server interrupted.' });
+            }
+        };
+
+        function logout() { localStorage.clear(); window.location.href='/login'; }
+
+        function showView(viewId) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            const target = document.getElementById(viewId);
+            if (target) target.classList.add('active');
+            
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            const activeLink = Array.from(document.querySelectorAll('.sidebar-link')).find(l => l.getAttribute('onclick')?.includes(viewId));
+            if(activeLink) activeLink.classList.add('active');
+
+            const titles = {
+                'view-dashboard': 'Admin Dashboard',
+                'view-citizens': 'Citizen List',
+                'view-staff': 'Staff List',
+                'view-complaints': 'Problem Data',
+                'view-departments': 'City Departments',
+                'view-analytics': 'Analytics'
+            };
+            document.getElementById('view-title').textContent = titles[viewId] || 'Command Center';
+
+            if(viewId === 'view-dashboard') loadSummary();
+            if(viewId === 'view-citizens') loadCitizens();
+            if(viewId === 'view-staff') loadStaff();
+            if(viewId === 'view-complaints') loadComplaints();
+            if(viewId === 'view-departments') loadDepartmentsStats();
+            if(viewId === 'view-analytics') loadAnalytics();
+        }
+
+        async function loadAnalytics() {
+            try {
+                const r = await fetch('/api/admin/analytics', { headers: getHeaders() });
+                const d = await r.json();
+
+                // 1. Status Distribution
+                renderChart('statusDistributionChart', 'doughnut', {
+                    labels: Object.keys(d.statusDistribution),
+                    datasets: [{
+                        data: Object.values(d.statusDistribution),
+                        backgroundColor: ['#3B82F6', '#F59E0B', '#10B981', '#EF4444', '#6366F1', '#8B5CF6']
+                    }]
+                });
+
+                // 2. Department Performance
+                renderChart('deptPerformanceChart', 'bar', {
+                    labels: d.deptLabels,
+                    datasets: [{
+                        label: 'Mission Load',
+                        data: d.deptData,
+                        backgroundColor: '#3B82F6',
+                        borderRadius: 8
+                    }]
+                });
+
+                // 3. Monthly Trend
+                renderChart('monthlyTrendChart', 'line', {
+                    labels: d.monthlyLabels,
+                    datasets: [{
+                        label: 'Grievance Volume',
+                        data: d.monthlyData,
+                        borderColor: '#3B82F6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                });
+
+                // 4. Priority Distribution
+                renderChart('priorityDistributionChart', 'pie', {
+                    labels: Object.keys(d.priorityDistribution),
+                    datasets: [{
+                        data: Object.values(d.priorityDistribution),
+                        backgroundColor: ['#EF4444', '#F59E0B', '#3B82F6', '#10B981']
+                    }]
+                });
+
+            } catch (e) { console.error("Analytics Load Failed:", e); }
+        }
+
+        function renderChart(id, type, data) {
+            if (charts[id]) charts[id].destroy();
+            const ctx = document.getElementById(id).getContext('2d');
+            charts[id] = new Chart(ctx, {
+                type: type,
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: type !== 'bar', position: 'bottom', labels: { font: { family: 'Inter', weight: 'bold', size: 10 } } } },
+                    scales: type === 'bar' || type === 'line' ? {
+                        y: { beginAtZero: true, grid: { display: false }, border: { display: false } },
+                        x: { grid: { display: false }, border: { display: false } }
+                    } : {}
+                }
+            });
+        }
+
+        window.currentDeptFilter = null;
+
+        function clearDeptFilter() {
+            window.currentDeptFilter = null;
+            document.getElementById('deptFilterBadge').classList.add('hidden');
+            loadComplaints();
+        }
+
+        async function loadDepartmentsStats() {
+            try {
+                const r = await fetch('/api/admin/department-stats', { headers: getHeaders() });
+                const d = await r.json();
+                
+                // Populate Table
+                const tableBody = document.getElementById('departmentTableBody');
+                tableBody.innerHTML = d.map(dept => `
+                    <tr class="cursor-pointer hover:bg-slate-50/50" onclick="filterComplaintsByDept('${dept.name}')">
+                        <td data-label="ID">${dept.id}</td>
+                        <td data-label="NAME" class="font-bold text-slate-800">${dept.name}</td>
+                        <td data-label="DESCRIPTION" class="text-xs text-slate-500">${dept.description || 'No description provided.'}</td>
+                        <td data-label="REPORTS">
+                            <button class="badge-glass badge-blue hover:scale-105 transition-transform">
+                                ${dept.complaintCount} REPORTS
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                // Populate Stats Cards
+                const container = document.getElementById('departmentStatsContainer');
+                container.innerHTML = d.map(dept => `
+                    <div class="glass-card p-8 group hover:border-blue-200 transition-all bg-white relative overflow-hidden cursor-pointer" onclick="filterComplaintsByDept('${dept.name}')">
+                        <div class="absolute -right-4 -top-4 w-24 h-24 bg-blue-50 rounded-full blur-2xl group-hover:bg-blue-100 transition-all opacity-50"></div>
+                        <div class="relative z-10">
+                            <div class="flex justify-between items-start mb-6">
+                                <div class="w-12 h-12 rounded-xl bg-slate-50 flex items-center justify-center text-blue-600 border border-slate-100"><i class="fa-solid fa-building-circle-check"></i></div>
+                                <span class="text-[9px] font-black uppercase text-slate-400 bg-slate-50 px-2 py-1 rounded">Sector ID: ${dept.id}</span>
+                            </div>
+                            <h4 class="text-xl font-black text-slate-900 mb-1">${dept.name}</h4>
+                            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-6">${dept.description || 'MUNICIPAL SECTOR'}</p>
+                            
+                            <div class="flex items-end justify-between">
+                                <div>
+                                    <p class="text-[8px] font-black text-slate-400 uppercase tracking-tighter">Active Telemetry</p>
+                                    <p class="text-3xl font-black text-slate-800">${dept.complaintCount}</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-[8px] font-black text-blue-500 uppercase tracking-widest">Reports</p>
+                                    <p class="text-[10px] font-black text-blue-600 underline">VIEW LOGS</p>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-8 pt-6 border-t border-slate-50 flex justify-between items-center">
+                                <span class="text-[9px] font-bold text-slate-400 uppercase">Sector Integrity</span>
+                                <div class="w-24 h-1 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-blue-500" style="width: 75%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error("Department Sync Failed:", e);
+            }
+        }
+
+        function filterComplaintsByDept(deptName) {
+            window.currentDeptFilter = deptName;
+            document.getElementById('activeDeptFilterName').textContent = deptName + " SECTOR";
+            document.getElementById('deptFilterBadge').classList.remove('hidden');
+            showView('view-complaints');
+            loadComplaints();
+        }
+
+        async function loadSummary() { 
+            try { 
+                const r = await fetch('/api/admin/dashboard-summary', { headers: getHeaders() }); 
+                if(!r.ok) throw new Error("Terminal Sync Failed");
+                const d = await r.json(); 
+                document.getElementById('stat-totalCitizens').textContent = d.totalCitizens; 
+                document.getElementById('stat-totalComplaints').textContent = d.totalComplaints; 
+                document.getElementById('stat-resolvedComplaints').textContent = d.resolvedComplaints; 
+                document.getElementById('stat-pendingComplaints').textContent = d.pendingComplaints; 
+                document.getElementById('stat-totalDepartments').textContent = d.totalDepartments; 
+            } catch (e) {
+                console.error("Dashboard Summary Signal Lost:", e);
+            } 
+        }
+        
+        async function loadActivity() {
+            try {
+                const r = await fetch('/api/admin/recent-activity', { headers: getHeaders() });
+                const d = await r.json();
+                const list = document.getElementById('recentActivityList');
+                list.innerHTML = d.map(act => `
+                    <div class="flex gap-6 items-start pb-6 border-b border-slate-50 last:border-0">
+                        <div class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-blue-600 shrink-0 border border-slate-100"><i class="fa-solid fa-clock-rotate-left text-sm"></i></div>
+                        <div class="flex-1 text-sm">
+                            <div class="flex justify-between mb-0.5"><p class="font-bold text-slate-800">${act.title}</p><span class="text-[9px] font-bold text-slate-400 uppercase">${act.time}</span></div>
+                            <p class="text-xs text-slate-500">${act.desc}</p>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                document.getElementById('recentActivityList').innerHTML = '<p class="text-center text-slate-400 text-xs py-10">No recent logs detected.</p>';
+            }
+        }
+
+        async function loadHealth() { 
+            try { 
+                const r = await fetch('/api/admin/system-health', { headers: getHeaders() }); 
+                const d = await r.json(); 
+                const container = document.getElementById('systemHealthStats'); 
+                container.innerHTML = `<div class="space-y-6"><div class="space-y-2"><div class="flex justify-between items-center"><span class="text-[10px] font-bold text-slate-500 uppercase">Memory Resource usage</span><span class="text-xs font-bold">${d.memoryUsage}%</span></div><div class="w-full h-2 bg-slate-50 rounded-full overflow-hidden"><div class="h-full bg-blue-500" style="width:${d.memoryUsage}%"></div></div></div><div class="grid grid-cols-2 gap-4 mt-10"><div class="p-4 bg-slate-50 border border-slate-100 rounded-xl"><p class="text-[8px] font-bold text-slate-400 uppercase">Cores</p><p class="text-xl font-black text-slate-800">${d.processors}</p></div><div class="p-4 bg-slate-50 border border-slate-100 rounded-xl"><p class="text-[8px] font-bold text-slate-400 uppercase">Threads</p><p class="text-xl font-black text-slate-800">${d.threads}</p></div></div></div>`; 
+            } catch (e) { console.error("Health Probe Failed:", e); } 
+        }
+        
+        async function initCharts() {
+            try {
+                const res = await fetch('/api/admin/analytics', { headers: getHeaders() }); 
+                const d = await res.json();
+                
+                // 1. Overview Main Chart (Monthly Trends)
+                renderChart('overviewChart', 'line', {
+                    labels: d.monthlyLabels,
+                    datasets: [{
+                        label: 'Grievance Volume',
+                        data: d.monthlyData,
+                        borderColor: '#3B82F6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.05)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                });
+
+                // User join chart and complaint trend chart (7 days) were using old data.
+                // We'll repurpose them to show Status and Priority in the overview too if they exist.
+                if (document.getElementById('userJoinChart')) {
+                    renderChart('userJoinChart', 'doughnut', {
+                        labels: Object.keys(d.statusDistribution),
+                        datasets: [{
+                            data: Object.values(d.statusDistribution),
+                            backgroundColor: ['#3B82F6', '#F59E0B', '#10B981', '#EF4444']
+                        }]
+                    });
+                }
+
+                if (document.getElementById('complaintTrendChart')) {
+                    renderChart('complaintTrendChart', 'bar', {
+                        labels: d.deptLabels,
+                        datasets: [{
+                            label: 'Sector Load',
+                            data: d.deptData,
+                            backgroundColor: '#6366F1',
+                            borderRadius: 6
+                        }]
+                    });
+                }
+            } catch (e) { console.error("Signal Analytics Failed:", e); }
+        }
+
+        async function loadCitizens() { try { const r = await fetch('/api/admin/citizens', { headers: getHeaders() }); if(!r.ok) return; const d = await r.json(); document.getElementById('citizensTableBody').innerHTML = d.map(c => `<tr><td data-label="ID">${c.id}</td><td data-label="NAME"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-black text-xs">${c.name ? c.name.charAt(0) : 'U'}</div><p class="text-sm font-bold text-slate-800">${c.name || 'Unknown'}</p></div></td><td data-label="EMAIL" class="text-xs font-bold text-slate-500">${c.email}</td><td data-label="POINTS"><span class="font-bold text-blue-600">${c.points || 0}</span></td><td data-label="STATUS"><span class="badge-glass ${c.status === 'ACTIVE' ? 'badge-teal' : 'badge-red'}">${c.status}</span></td><td data-label="ACTION" class="text-right"><div class="flex justify-end gap-2">${c.status === 'ACTIVE' ? `<button onclick="toggleUserStatus(${c.id}, 'BLOCKED')" class="bg-red-50 text-red-600 px-3 py-1 rounded-lg text-[9px] font-black uppercase hover:bg-red-100 transition-all shadow-sm">Block</button>` : `<button onclick="toggleUserStatus(${c.id}, 'ACTIVE')" class="bg-teal-50 text-teal-600 px-3 py-1 rounded-lg text-[9px] font-black uppercase hover:bg-teal-100 transition-all shadow-sm">Unblock</button>`}</div></td></tr>`).join(''); } catch(e){ console.error(e); } }
+        async function loadStaff() { 
+            try { 
+                const r = await fetch('/api/admin/staff', { headers: getHeaders() }); 
+                if(!r.ok) return;
+                const d = await r.json(); 
+                const list = document.getElementById('staffTableBody');
+                if (d.length === 0) {
+                    list.innerHTML = '<tr><td colspan="5" class="text-center py-20 text-slate-400 text-xs font-bold uppercase tracking-widest">No Personnel Deployed in the Current Sector</td></tr>';
+                    return;
+                }
+                list.innerHTML = d.map(s => `<tr><td data-label="ID">${s.id}</td><td data-label="NAME"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center font-black text-xs overflow-hidden">${s.profilePicture ? `<img src="${s.profilePicture}" class="w-full h-full object-cover">` : (s.name ? s.name.charAt(0) : 'S')}</div><p class="text-sm font-bold text-slate-800">${s.name || 'Unknown'}</p></div></td><td data-label="SECTOR" class="text-xs font-bold text-slate-500">${s.department || 'N/A'}</td><td data-label="STATUS"><span class="badge-glass ${s.status === 'ACTIVE' ? 'badge-teal' : 'badge-red'}">${s.status || 'ACTIVE'}</span></td><td data-label="ACTION" class="text-right"><div class="flex justify-end gap-2"><button onclick="editUser(${s.id}, 'STAFF')" class="bg-blue-50 text-blue-600 px-3 py-1 rounded-lg text-[9px] font-black uppercase hover:bg-blue-100 transition-all shadow-sm">Edit</button>${s.status === 'ACTIVE' ? `<button onclick="toggleUserStatus(${s.id}, 'BLOCKED')" class="bg-red-50 text-red-600 px-3 py-1 rounded-lg text-[9px] font-black uppercase hover:bg-red-100 transition-all shadow-sm">Block</button>` : `<button onclick="toggleUserStatus(${s.id}, 'ACTIVE')" class="bg-teal-50 text-teal-600 px-3 py-1 rounded-lg text-[9px] font-black uppercase hover:bg-teal-100 transition-all shadow-sm">Unblock</button>`}</div></td></tr>`).join(''); 
+            } catch(e){ console.error(e); } 
+        }
+        async function loadComplaints() { 
+            try {
+                const f = document.getElementById('complaintFilter').value; 
+                const r = await fetch('/api/admin/complaints', { headers: getHeaders() }); 
+                if(!r.ok) return;
+                let d = await r.json(); 
+                
+                // Final filtering logic (Status + Department)
+                const fd = d.filter(c => {
+                    const statusMatch = f === 'ALL' || c.status === f;
+                    const deptMatch = !window.currentDeptFilter || (c.department && c.department.name === window.currentDeptFilter);
+                    return statusMatch && deptMatch;
+                });
+
+                const list = document.getElementById('complaintsTableBody');
+                if (fd.length === 0) {
+                    list.innerHTML = `<tr><td colspan="7" class="text-center py-20 text-slate-400 text-xs font-bold uppercase tracking-widest">No Signals Detected ${window.currentDeptFilter ? 'for ' + window.currentDeptFilter : 'in this sector'}</td></tr>`;
+                    return;
+                }
+                list.innerHTML = fd.map(c => `
+                    <tr>
+                        <td data-label="ID">${c.id}</td>
+                        <td data-label="SIGNAL">
+                            <div>
+                                <p class="text-sm font-bold text-slate-800">${c.title}</p>
+                                <p class="text-[9px] text-slate-400 font-bold uppercase mt-0.5">${c.department?.name || 'General Sector'}</p>
+                            </div>
+                        </td>
+                        <td data-label="CITIZEN" class="text-xs text-slate-600 font-bold">${c.user?.name || 'Anonymous'} ${c.photoUrl ? '<i class="fa-solid fa-image text-blue-500 ml-1" title="Evidence Attached"></i>' : ''}</td>
+                        <td data-label="UNIT">
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-6 rounded bg-slate-50 flex items-center justify-center text-[10px] text-slate-400 border border-slate-100">
+                                    <i class="fa-solid fa-user-gear"></i>
+                                </div>
+                                <span class="text-xs font-bold text-slate-500">${c.assignedStaff || 'UNASSIGNED'}</span>
+                            </div>
+                        </td>
+                        <td data-label="PRIORITY"><span class="text-[10px] font-bold ${c.priority === 'CRITICAL' ? 'text-red-600' : 'text-amber-600'} uppercase">${c.priority}</span></td>
+                        <td data-label="STATUS"><span class="badge-glass ${c.status === 'RESOLVED' ? 'badge-teal' : 'badge-amber'}">${c.status}</span></td>
+                        <td data-label="ACTION" class="text-right">
+                            <div class="flex items-center justify-end gap-2">
+                                <button onclick="openComplaintDetail(${c.id})" class="bg-blue-50 text-blue-600 p-2 rounded-lg hover:bg-blue-100 transition-all shadow-sm" title="View Intelligence"><i class="fa-solid fa-eye"></i></button>
+                                ${c.status === 'RESOLVED' ? 
+                                    `<div class="flex flex-col items-end px-3 py-1 bg-teal-50/50 rounded-lg border border-teal-100/50">
+                                        <span class="text-[8px] font-black uppercase text-teal-600 tracking-widest leading-none">Completed</span>
+                                        <span class="text-[10px] font-bold text-slate-700 mt-0.5 leading-none">${new Date(c.completedAt || c.updatedAt || c.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                                     </div>` 
+                                    : 
+                                    `<button onclick="assignComplaint(${c.id}, '${(c.title || '').replace(/'/g, "\\'")}')" class="btn-premium px-4 py-2 text-[8px] h-auto shadow-sm tracking-widest">ASSIGN</button>`
+                                }
+                            </div>
+                        </td>
+                    </tr>`).join('');
+                window.cachedComplaints = fd;
+            } catch (e) { console.error(e); }
+        }
+
+        async function openComplaintDetail(id) {
+            const c = window.cachedComplaints?.find(x => x.id == id);
+            if (!c) return;
+
+            document.getElementById('detailRefId').textContent = `Ref ID: #${c.id.toString().padStart(4, '0')}`;
+            document.getElementById('detailTitle').textContent = c.title;
+            document.getElementById('detailDept').textContent = c.department?.name || 'Unassigned Sector';
+            document.getElementById('detailLocation').textContent = c.location || 'Tactical Sector Blind';
+            document.getElementById('detailDesc').textContent = c.description;
+
+            const imgContainer = document.getElementById('detailImageContainer');
+            const img = document.getElementById('detailImage');
+            if (c.photoUrl) {
+                img.src = c.photoUrl;
+                imgContainer.classList.remove('hidden');
+            } else {
+                imgContainer.classList.add('hidden');
+            }
+
+            // Work Proof Display
+            const proofContainer = document.getElementById('detailWorkProofContainer');
+            const proofImg = document.getElementById('detailWorkProof');
+            if (c.workProofUrl) {
+                proofImg.src = c.workProofUrl;
+                proofContainer.classList.remove('hidden');
+            } else {
+                proofContainer.classList.add('hidden');
+            }
+
+            // Populate Feedback if exists
+            const fbNode = document.getElementById('detailFeedbackNode');
+            const fbStars = document.getElementById('detailRatingStars');
+            const fbComments = document.getElementById('detailFeedbackComments');
+
+            if (c.feedbacks && c.feedbacks.length > 0) {
+                const fb = c.feedbacks[0]; 
+                fbNode.classList.remove('hidden');
+                fbComments.textContent = fb.comments || "Mission successful. No tactical notes recorded by resident.";
+                
+                let starsHtml = '';
+                const rating = fb.rating || 0;
+                for (let i = 1; i <= 5; i++) {
+                    starsHtml += `<i class="fa-${i <= rating ? 'solid' : 'regular'} fa-star ${i <= rating ? 'text-amber-500' : 'text-slate-200'}"></i>`;
+                }
+                fbStars.innerHTML = starsHtml;
+            } else if (c.status === 'RESOLVED') {
+                fbNode.classList.remove('hidden');
+                fbComments.textContent = "Mission resolved. Resident performance assessment signal pending...";
+                fbStars.innerHTML = '<span class="text-[8px] font-black text-slate-300 uppercase">Awaiting Rating</span>';
+            } else {
+                fbNode.classList.add('hidden');
+            }
+
+            const assignBtn = document.getElementById('detailAssignBtn');
+            assignBtn.onclick = () => {
+                closeModal('complaintDetailModal');
+                assignComplaint(c.id, c.title);
+            };
+
+            document.getElementById('complaintDetailModal').classList.remove('hidden');
+        }
+
+
+
+        // Broadcast history loading removed
+
+        async function loadDepts() { 
+            const select = document.getElementById('userDept');
+            if (!select) return;
+            
+            // Hardcoded defaults for resilience if server is unreachable
+            const defaults = ['Traffic', 'Water Management', 'Electricity', 'Waste Management', 'Pollution Department'];
+            
+            select.innerHTML = '<option value="">Connecting Terminal...</option>';
+            try { 
+                const r = await fetch('/api/admin/departments', { headers: getHeaders() }); 
+                if (!r.ok) throw new Error('Network error');
+                const d = await r.json(); 
+                
+                if (d && d.length > 0) {
+                    select.innerHTML = '<option value="">Select Service Sector</option>' + 
+                                     d.map(x => `<option value="${x.name}">${x.name}</option>`).join('');
+                } else {
+                    // Fallback to defaults if DB is empty
+                    select.innerHTML = '<option value="">Select Service Sector</option>' + 
+                                     defaults.map(x => `<option value="${x}">${x}</option>`).join('');
+                }
+            } catch (e) {
+                console.warn("Municipal server unreachable, using failsafe protocol:", e);
+                // Resilient fallback: populate with standard sectors even if offline
+                select.innerHTML = '<option value="">Select Service Sector</option>' + 
+                                 defaults.map(x => `<option value="${x}">${x}</option>`).join('');
+            }
+        }
+
+        async function editUser(id, role) {
+            try {
+                const r = await fetch(`/api/admin/${role === 'STAFF' ? 'staff' : 'citizens'}`, { headers: getHeaders() });
+                const list = await r.json();
+                const user = list.find(u => u.id == id);
+                if (user) {
+                    await loadDepts(); // Wait for options to exist before setting value
+                    showAddUserModal(role);
+                    document.getElementById('modalTitle').textContent = `Reconfigure ${role === 'STAFF' ? 'Unit' : 'Node'}`;
+                    document.getElementById('userId').value = user.id;
+                    document.getElementById('userName').value = user.name;
+                    document.getElementById('userEmail').value = user.email;
+                    document.getElementById('userPhone').value = user.phone || '';
+                    if (role === 'STAFF' && user.department) {
+                        document.getElementById('userDept').value = user.department;
+                    }
+                    document.getElementById('pwdField').style.display = 'block';
+                    document.getElementById('userPasswordLabel').textContent = 'Update Access Secret (Optional)';
+                    document.getElementById('userPassword').placeholder = '••••••••';
+                    document.getElementById('userPassword').value = '';
+                    
+                    const avatarPreview = document.getElementById('userModalAvatarPreview');
+                    const removeBtn = document.getElementById('removeUserAvatarBtn');
+                    if (user.profilePicture) {
+                        avatarPreview.innerHTML = `<img src="${user.profilePicture}" class="w-full h-full object-cover">`;
+                        removeBtn.classList.remove('hidden');
+                    } else {
+                        avatarPreview.innerHTML = '<i class="fa-solid fa-user"></i>';
+                        removeBtn.classList.add('hidden');
+                    }
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function toggleUserStatus(id, status) {
+            Swal.fire({ 
+                title: status === 'BLOCKED' ? 'Block Node?' : 'Unblock Node?', 
+                text: status === 'BLOCKED' ? 'This entity will be suspended from the CityOS.' : 'This entity will be reinstated into the CityOS.', 
+                icon: 'warning', 
+                showCancelButton: true, 
+                confirmButtonColor: status === 'BLOCKED' ? '#DC2626' : '#0D9488', 
+                background: '#fff' 
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    try {
+                        const formData = new FormData();
+                        formData.append('status', status);
+                        const r = await fetch(`/api/admin/users/${id}`, { method: 'PUT', headers: getHeaders(), body: formData });
+                        if (r.ok) { 
+                            Swal.fire({ icon: 'success', title: status === 'BLOCKED' ? 'Node Blocked' : 'Node Active', background: '#fff' }); 
+                            loadCitizens(); loadStaff(); loadSummary(); 
+                        } else {
+                            const err = await r.json();
+                            Swal.fire({ icon: 'error', title: 'Update Failed', text: err.message || 'System protection prevented the update.', background: '#fff' });
+                        }
+                    } catch (e) { 
+                        console.error(e);
+                        Swal.fire({ icon: 'error', title: 'Signal Lost', text: 'Command Center could not reach the server.', background: '#fff' });
+                    }
+                }
+            });
+        }
+
+        async function showAddUserModal(role) { 
+            document.getElementById('modalTitle').textContent = role === 'STAFF' ? 'Deploy Personnel' : 'Resident Enrollment'; 
+            document.getElementById('userRole').value = role; 
+            document.getElementById('userId').value = ''; 
+            document.getElementById('userForm').reset(); 
+            document.getElementById('deptField').style.display = role === 'STAFF' ? 'block' : 'none'; 
+            document.getElementById('pwdField').style.display = 'block';
+            document.getElementById('userPasswordLabel').textContent = 'Access Secret';
+            document.getElementById('userPassword').placeholder = 'Enter new password';
+            document.getElementById('userPassword').value = '';
+            document.getElementById('userModalAvatarPreview').innerHTML = '<i class="fa-solid fa-user"></i>';
+            document.getElementById('removeUserAvatarBtn').classList.add('hidden');
+            document.getElementById('userAvatarInput').value = '';
+            await loadDepts(); // Ensure departments are loaded every time modal opens
+            document.getElementById('userModal').classList.remove('hidden'); 
+        }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+        
+        document.getElementById('userAvatarInput').addEventListener('change', function(e) {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('userModalAvatarPreview').innerHTML = `<img src="${e.target.result}" class="w-full h-full object-cover">`;
+                };
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+
+        async function removeUserAvatar() {
+            const userId = document.getElementById('userId').value;
+            if(!userId) return; 
+            
+            try {
+                const r = await fetch(`/api/admin/users/${userId}/avatar`, { method: 'DELETE', headers: getHeaders() });
+                if(r.ok) {
+                    document.getElementById('userModalAvatarPreview').innerHTML = '<i class="fa-solid fa-user"></i>';
+                    document.getElementById('removeUserAvatarBtn').classList.add('hidden');
+                    document.getElementById('userAvatarInput').value = '';
+                    Swal.fire({ icon: 'success', title: 'Biometrics Purged', toast: true, position: 'top-end', timer: 2000, showConfirmButton: false });
+                    loadStaff(); loadCitizens();
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        async function loadNotifications() {
+            try {
+                const r = await fetch('/api/notifications', { headers: getHeaders() });
+                const d = await r.json();
+                const list = document.getElementById('notificationList');
+                const badge = document.getElementById('notifBadge');
+                
+                const unread = d.filter(n => !n.isRead);
+                if(unread.length > 0) {
+                    badge.textContent = unread.length;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+
+                if(d.length === 0) {
+                    list.innerHTML = '<p class="text-center py-8 text-[9px] font-bold text-slate-400 uppercase italic">No active telemetry updates.</p>';
+                    return;
+                }
+
+                list.innerHTML = d.map(n => {
+                    const timeStr = new Date(n.createdAt).toLocaleString();
+                    return `
+                        <div class="p-3 rounded-lg hover:bg-slate-50 transition-all cursor-pointer ${n.isRead ? 'opacity-60' : 'bg-blue-50/30'}" onclick="markAsRead(${n.id}, '${n.message.replace(/'/g, "\\'")}', '${timeStr}')">
+                            <div class="flex justify-between items-start mb-1">
+                                <span class="text-[8px] font-black text-blue-600 uppercase tracking-widest">${n.isRead ? 'READ' : 'NEW SIGNAL'}</span>
+                                <span class="text-[7px] font-bold text-slate-400 uppercase">${new Date(n.createdAt).toLocaleTimeString()}</span>
+                            </div>
+                            <p class="text-[10px] font-medium text-slate-700 leading-tight line-clamp-2">${n.message}</p>
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) {}
+        }
+
+        async function markAsRead(id, message, time) {
+            try {
+                await fetch(`/api/notifications/${id}/read`, { method: 'PUT', headers: getHeaders() });
+                loadNotifications();
+
+                // Show high-fidelity telemetry details
+                Swal.fire({
+                    title: 'TELEMETRY SIGNAL',
+                    html: `
+                        <div class="text-left p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                            <p class="text-[10px] font-black text-blue-600 uppercase tracking-widest mb-2">Signal Data</p>
+                            <p class="text-sm font-medium text-slate-700 leading-relaxed">${message}</p>
+                            <div class="mt-6 pt-4 border-t border-slate-200">
+                                <p class="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Logged: ${time}</p>
+                            </div>
+                        </div>
+                    `,
+                    showConfirmButton: false,
+                    background: '#ffffff',
+                    padding: '2rem'
+                });
+            } catch (e) {}
+        }
+
+        async function markAllAsRead() {
+            try {
+                await fetch('/api/notifications/read-all', { method: 'PUT', headers: getHeaders() });
+                loadNotifications();
+                Swal.fire({ icon: 'success', title: 'Logs Flushed', toast: true, position: 'top-end', timer: 2000, showConfirmButton: false });
+            } catch (e) {}
+        }
+
+        function toggleDropdown(event, id) {
+            if(event) event.stopPropagation();
+            const panel = document.getElementById(id);
+            const isActive = panel.classList.contains('active');
+            closeDropdowns();
+            if(!isActive) panel.classList.add('active');
+        }
+
+        function closeDropdowns() {
+            document.querySelectorAll('.profile-dropdown').forEach(p => p.classList.remove('active'));
+        }
+
+        document.addEventListener('click', () => {
+            closeDropdowns();
+        });
+
+        async function assignComplaint(id, title) { 
+            document.getElementById('complaintId').value = id; 
+            document.getElementById('assignTitle').textContent = `ORCHESTRATING: ${title || 'MISSION'}`;
+            const res = await fetch('/api/admin/staff', { headers: getHeaders() }); 
+            const staff = await res.json(); 
+            document.getElementById('staffSelect').innerHTML = staff.map(s => `<option value="${s.username}">${s.name} (Unit ID: ${s.id})</option>`).join(''); 
+            document.getElementById('assignModal').classList.remove('hidden'); 
+        }
+
+        document.getElementById('userForm').onsubmit = async (e) => {
+            e.preventDefault(); const userId = document.getElementById('userId').value; const formData = new FormData(e.target);
+            try { 
+                const r = await fetch(userId ? `/api/admin/users/${userId}` : '/api/admin/users', { 
+                    method: userId ? 'PUT' : 'POST', 
+                    headers: getHeaders(),
+                    body: formData 
+                }); 
+                if (r.ok) { 
+                    Swal.fire({ icon: 'success', title: 'Node Configured', background: '#fff' }); 
+                    closeModal('userModal'); 
+                    loadStaff(); loadCitizens(); loadSummary(); 
+                } else {
+                    const err = await r.json();
+                    Swal.fire({ icon: 'error', title: 'Transmission Error', text: err.message || 'Node rejected the sync signal.', background: '#fff' });
+                }
+            } catch (e) { 
+                console.error("User transmission failed", e);
+                Swal.fire({ icon: 'error', title: 'Sync Failure', text: 'Fatal error during node transmission.', background: '#fff' });
+            }
+        };
+
+           document.getElementById('assignForm').onsubmit = async (e) => {
+            e.preventDefault(); 
+            const id = document.getElementById('complaintId').value;
+            const payload = { 
+                assignedStaff: document.getElementById('staffSelect').value, 
+                priority: document.getElementById('prioritySelect').value, 
+                adminNotes: document.getElementById('adminNotes').value, 
+                status: 'ASSIGNED' 
+            };
+            try { 
+                const r = await fetch(`/api/admin/complaints/${id}`, { 
+                    method: 'PUT', 
+                    headers: { ...getHeaders(), 'Content-Type': 'application/json' }, 
+                    body: JSON.stringify(payload) 
+                }); 
+                if (r.ok) { 
+                    Swal.fire({ icon: 'success', title: 'Mission Orchestrated', background: '#fff' }); 
+                    closeModal('assignModal'); 
+                    loadComplaints(); 
+                    loadSummary();
+                } else {
+                    const err = await r.json();
+                    Swal.fire({ icon: 'error', title: 'Orchestration Failed', text: err.message || 'Transmission Interrupted', background: '#fff' });
+                }
+            } catch (e) { 
+                console.error("Assignment Failed", e); 
+                Swal.fire({ icon: 'error', title: 'Signal Lost', text: 'Command Center could not reach the server.', background: '#fff' });
+            }
+        };
+
+        async function syncSystem() { 
+            const btn = document.getElementById('adminSyncBtn');
+            const originalText = btn ? btn.innerHTML : '<i class="fa-solid fa-rotate"></i> Sync System';
+            
+            if(btn) {
+                btn.innerHTML = '<i class="fa-solid fa-sync fa-spin"></i> SYNCING...';
+                btn.disabled = true;
+                btn.classList.add('opacity-70');
+            }
+
+            try {
+                await Promise.all([loadSummary(), loadHealth(), loadActivity(), initCharts()]);
+                Swal.fire({ title: 'System Synchronized', icon: 'success', toast: true, position: 'top-end', timer: 2000, showConfirmButton: false });
+            } catch (e) {
+                console.error("System sync failed:", e);
+                Swal.fire({ title: 'Sync Interrupted', text: 'Some nodal signals could not be refreshed.', icon: 'warning' });
+            } finally {
+                if(btn) {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-70');
+                }
+            }
+        }
+
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const eye = document.getElementById(inputId + '-eye');
+            if (input.type === 'password') {
+                input.type = 'text';
+                eye.classList.remove('fa-eye');
+                eye.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                eye.classList.remove('fa-eye-slash');
+                eye.classList.add('fa-eye');
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart City | Login Page</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/modern_ui.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        .slideshow-master {
+            position: fixed;
+            inset: 0;
+            z-index: -10;
+            overflow: hidden;
+        }
+        .slide-unit {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transform: scale(1.1);
+            transition: opacity 1.5s ease-in-out, transform 8s linear;
+        }
+        .slide-unit.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .slide-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(248, 250, 252, 0.6) 0%, rgba(248, 250, 252, 0.8) 100%);
+            backdrop-filter: blur(2px);
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-6">
+
+    <!-- Sector-Specific Premium Background -->
+    <div class="slideshow-master">
+        <div class="slide-unit active" style="background-image: url('https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=1920&q=80');"></div>
+        <div class="slide-unit" style="background-image: url('https://images.unsplash.com/photo-1541339905195-03f4770d4077?auto=format&fit=crop&w=1920&q=80');"></div>
+        <div class="slide-unit" style="background-image: url('https://images.unsplash.com/photo-1498354178607-a79df2916198?auto=format&fit=crop&w=1920&q=80');"></div>
+        <div class="slide-unit" style="background-image: url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1920&q=80');"></div>
+        <div class="slide-unit" style="background-image: url('https://images.unsplash.com/photo-1496560235219-123cfd29c8e0?auto=format&fit=crop&w=1920&q=80');"></div>
+        <div class="slide-unit" style="background-image: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1920&q=80');"></div>
+        <div class="slide-overlay"></div>
+    </div>
+
+    <div class="max-w-5xl w-full grid md:grid-cols-2 glass-card overflow-hidden bg-white shadow-2xl border-none reveal-anim">
+        
+        <!-- Brand Side -->
+        <div class="hidden md:flex p-12 bg-gradient-to-br from-blue-700 to-teal-500 text-white flex-col justify-between relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -mr-20 -mt-32"></div>
+            <div class="absolute bottom-0 left-0 w-48 h-48 bg-teal-400/20 rounded-full blur-2xl -ml-10 -mb-20"></div>
+            
+            <div class="relative z-10 space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center text-white"><i class="fa-solid fa-city"></i></div>
+                    <span class="text-2xl font-black tracking-tight">Smart City</span>
+                </div>
+                <h2 class="text-4xl font-black leading-tight pt-10">Smart City</h2>
+                <p class="text-blue-100 font-medium text-lg leading-relaxed">Welcome back! Please login to your account to manage city services.</p>
+            </div>
+
+            <!-- Selected Project Asset: Isometric Infrastructure Hub (Professional Resize) -->
+            <div class="relative z-10 py-6 transform transition-all duration-700 hover:scale-105 active:scale-95 cursor-default max-w-sm mx-auto">
+                <div class="absolute -inset-6 bg-blue-400/20 blur-[50px] rounded-full z-[-1] animate-pulse"></div>
+                <img src="/images/smart_city_login_final.png" 
+                     class="w-full h-auto rounded-[2.5rem] shadow-[0_20px_50px_-10px_rgba(0,0,0,0.5)] border border-white/20 backdrop-blur-md" 
+                     alt="Smart City Infrastructure Hub">
+            </div>
+
+            <div class="relative z-10">
+                <div class="flex gap-4">
+                    <div class="badge-glass bg-white/10 border-white/20 text-white">SECURE</div>
+                    <div class="badge-glass bg-white/10 border-white/20 text-white truncate text-[8px]">SECURE LOGIN</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Side -->
+        <div class="p-8 md:p-16 flex flex-col justify-center">
+            <!-- Systematic Centered Brand Logo -->
+            <div class="flex flex-col items-center text-center mb-10">
+                <div class="w-16 h-16 rounded-3xl bg-slate-50 border border-slate-100 shadow-xl flex items-center justify-center text-blue-600 mb-4 transform transition-transform hover:scale-110 duration-500">
+                    <i class="fa-solid fa-tower-broadcast text-2xl"></i>
+                </div>
+                <span class="text-2xl font-black tracking-tighter text-slate-900 mb-6">Smart<span class="text-blue-600">City</span></span>
+                
+                <h3 class="text-2xl font-black text-slate-900 tracking-tight mb-2">Sign In</h3>
+                <p class="text-slate-400 font-bold uppercase tracking-[0.2em] text-[10px]">Welcome Back</p>
+            </div>
+
+            <form id="loginForm" class="space-y-6">
+                <div class="space-y-3">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Username</label>
+                    <div class="relative group">
+                        <i class="fa-solid fa-user-gear absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 transition-colors group-focus-within:text-blue-600"></i>
+                        <input type="text" id="username" class="form-control-premium pl-12" placeholder="Enter username" required>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="flex justify-between items-end mb-1">
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Password</label>
+                        <a href="/forgot-password" class="text-[10px] text-blue-600 font-black uppercase tracking-widest hover:text-blue-700 transition-colors">Forgot Password?</a>
+                    </div>
+                    <div class="relative group">
+                        <i class="fa-solid fa-shield-halved absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 transition-colors group-focus-within:text-blue-600"></i>
+                        <input type="password" id="password" class="form-control-premium pl-12 pr-12" placeholder="••••••••" required>
+                        <button type="button" id="togglePassword" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600 transition-colors">
+                            <i class="fa-solid fa-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-8 space-y-6">
+                    <button type="submit" class="btn-premium w-full py-4 uppercase text-sm shadow-2xl font-black tracking-[0.2em]">Login Now</button>
+                    
+                    <div class="flex flex-col items-center gap-6">
+                        <a href="/" class="flex items-center gap-2 text-slate-400 font-black uppercase tracking-[0.2em] text-[10px] hover:text-slate-600 transition-colors group">
+                            <i class="fa-solid fa-arrow-left text-[9px] group-hover:-translate-x-1 transition-transform"></i> CANCEL
+                        </a>
+                        
+                        <div class="w-full h-px bg-slate-100 relative">
+                            <span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-4 text-[10px] font-black text-slate-300 uppercase tracking-widest">Or</span>
+                        </div>
+
+                        <p class="text-slate-500 text-[11px] font-bold text-center">
+                            New user? <a href="/register" class="text-blue-600 font-black hover:text-blue-700 underline underline-offset-4 decoration-2">Register Now</a>
+                        </p>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Slideshow System
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide-unit');
+        function rotateSlides() {
+            slides[currentSlide].classList.remove('active');
+            slides[currentSlide].style.transform = "scale(1.1)";
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+            slides[currentSlide].style.transform = "scale(1)";
+        }
+        setInterval(rotateSlides, 2000);
+        window.onload = () => { slides[0].style.transform = "scale(1)"; };
+        
+        // Password Toggle Logic
+        const togglePassword = document.querySelector('#togglePassword');
+        const passwordInput = document.querySelector('#password');
+        const eyeIcon = document.querySelector('#eyeIcon');
+
+        togglePassword.addEventListener('click', function (e) {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            eyeIcon.classList.toggle('fa-eye');
+            eyeIcon.classList.toggle('fa-eye-slash');
+        });
+
+        document.getElementById('loginForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const result = await res.json();
+
+                if (res.ok && result.success) {
+                    const user = result.data;
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Login Successful',
+                        text: 'Redirecting...',
+                        background: '#fff',
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => {
+                        window.location.href = '/dashboard';
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Login Failed',
+                        text: result.message || 'Invalid username or password.',
+                        background: '#fff',
+                        confirmButtonColor: '#0284C7'
+                    });
+                }
+            } catch (err) {
+                console.error(err);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Connection Error',
+                    text: 'Cannot connect to server.',
+                    background: '#fff'
+                });
+            }
+        };
+    </script>
+</body>
+
+</html>

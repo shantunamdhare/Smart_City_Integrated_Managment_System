@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:fragment="layout(title, content, formId, submitFunction, submitText, footerText, footerLink, footerLinkText)">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">Auth</title>
+    <!-- Modern Futuristic Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        spaceBg: '#050816',
+                        spaceMid: '#0A0F2C',
+                        neonBlue: '#00F0FF',
+                        neonPurple: '#8A2BE2',
+                        glassBg: 'rgba(10, 15, 44, 0.4)',
+                    },
+                    animation: {
+                        'float': 'floating 6s ease-in-out infinite',
+                        'pulse-glow': 'pulseGlow 2s ease-in-out infinite',
+                        'bg-pan': 'bgPan 20s linear infinite',
+                        'data-stream': 'dataStream 3s linear infinite',
+                        'page-enter': 'pageEnter 0.5s ease-out forwards'
+                    },
+                    keyframes: {
+                        floating: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-15px)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { filter: 'drop-shadow(0 0 15px rgba(0, 240, 255, 0.4))' },
+                            '50%': { filter: 'drop-shadow(0 0 25px rgba(138, 43, 226, 0.6))' },
+                        },
+                        bgPan: {
+                            '0%': { backgroundPosition: '0% 50%' },
+                            '50%': { backgroundPosition: '100% 50%' },
+                            '100%': { backgroundPosition: '0% 50%' }
+                        },
+                        dataStream: {
+                            '0%': { transform: 'translateY(-100%)', opacity: '0' },
+                            '50%': { opacity: '1' },
+                            '100%': { transform: 'translateY(100vh)', opacity: '0' }
+                        },
+                        pageEnter: {
+                            '0%': { opacity: '0', transform: 'scale(0.95)' },
+                            '100%': { opacity: '1', transform: 'scale(1)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* CSS Reset for zero scroll */
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            /* Hard enforcement of no scroll */
+        }
+
+        body {
+            background: linear-gradient(270deg, #050816, #0A0F2C, #000000, #0A0F2C);
+            background-size: 400% 400%;
+            animation: bgPan 10s ease infinite;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .auth-wrapper {
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Abstract AI Background Video / Grid - strictly background */
+        .auth-background {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .ai-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(138, 43, 226, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            transform: perspective(500px) rotateX(60deg) translateY(-100px) translateZ(-200px);
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% {
+                transform: perspective(500px) rotateX(60deg) translateY(0) translateZ(-200px);
+            }
+
+            100% {
+                transform: perspective(500px) rotateX(60deg) translateY(50px) translateZ(-200px);
+            }
+        }
+
+        /* Ambient Orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.5;
+            animation: orbFloat 10s ease-in-out infinite alternate;
+        }
+
+        .orb-1 {
+            width: 300px;
+            height: 300px;
+            background: #8A2BE2;
+            top: -10%;
+            left: -5%;
+        }
+
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: #00F0FF;
+            bottom: -10%;
+            right: -10%;
+            animation-delay: -5s;
+        }
+
+        @keyframes orbFloat {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(50px, 50px) scale(1.2);
+            }
+        }
+
+        /* Data lines */
+        .data-line {
+            position: absolute;
+            width: 2px;
+            height: 100px;
+            background: linear-gradient(to bottom, transparent, #00F0FF, transparent);
+            opacity: 0;
+            animation: dataStream 4s linear infinite;
+        }
+
+        /* Auth Card Standard */
+        .auth-card {
+            width: 420px;
+            max-width: 90%;
+            padding: 40px;
+            background: rgba(10, 15, 44, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.3), inset 0 0 20px rgba(138, 43, 226, 0.1);
+            position: relative;
+            z-index: 10;
+            /* Ensures it sits above background */
+        }
+
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 22px;
+            background: linear-gradient(45deg, #00F0FF, transparent, #8A2BE2, transparent);
+            z-index: -1;
+            opacity: 0.5;
+            animation: borderSpin 4s linear infinite;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            padding: 2px;
+        }
+
+        @keyframes borderSpin {
+            100% {
+                filter: hue-rotate(360deg);
+            }
+        }
+
+        /* Input styling */
+        .input-cyber {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            /* Space for icon */
+        }
+
+        .input-cyber:focus {
+            outline: none;
+            background: rgba(0, 240, 255, 0.05);
+            border-color: #00F0FF;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.3), inset 0 0 10px rgba(0, 240, 255, 0.1);
+        }
+
+        .input-cyber::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.875rem;
+        }
+
+        select.input-cyber option {
+            background-color: #0A0F2C;
+            color: #00F0FF;
+        }
+
+        input:-webkit-autofill {
+            -webkit-box-shadow: 0 0 0 30px rgba(10, 15, 44, 1) inset !important;
+            -webkit-text-fill-color: #00F0FF !important;
+            transition: background-color 5000s ease-in-out 0s;
+        }
+
+        /* Neon Button */
+        .neon-btn {
+            background: linear-gradient(90deg, #00F0FF, #8A2BE2);
+            border: none;
+            color: white;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+            width: 100%;
+            padding: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .neon-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: all 0.5s ease;
+            z-index: -1;
+        }
+
+        .neon-btn:hover {
+            box-shadow: 0 0 30px rgba(138, 43, 226, 0.8);
+        }
+
+        .neon-btn:active {
+            transform: scale(0.96);
+        }
+
+        .neon-btn:hover::before {
+            left: 100%;
+        }
+
+        /* Gradients */
+        .text-gradient {
+            background: linear-gradient(to right, #00F0FF, #8A2BE2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Navbar */
+        .nav-cyber {
+            background: rgba(5, 8, 22, 0.5);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 240, 255, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 50;
+        }
+
+        /* Helper grid/spacing for form elements */
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #00F0FF;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 6px;
+            transition: color 0.3s;
+        }
+
+        .form-icon {
+            position: absolute;
+            left: 16px;
+            bottom: 15px;
+            /* Aligned with input height */
+            color: #6b7280;
+            z-index: 2;
+            transition: color 0.3s;
+        }
+
+        /* When input inside form-group is focused, highlight label and icon */
+        .form-group:focus-within .form-label,
+        .form-group:focus-within .form-icon {
+            color: #8A2BE2;
+        }
+
+        /* Two columns specifically for smaller inputs if needed */
+        .grid-half {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Transparent Glass Navbar -->
+    <nav class="nav-cyber">
+        <div class="px-6 h-16 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-3">
+                <i class="fa-solid fa-microchip text-2xl text-gradient"></i>
+                <span class="font-heading font-bold text-xl tracking-widest text-white">SMART<span
+                        class="text-neonBlue">CORE</span></span>
+            </a>
+            <div>
+                <a href="/"
+                    class="text-gray-400 hover:text-neonBlue text-sm font-medium tracking-wide transition-colors uppercase">
+                    <i class="fa-solid fa-power-off mr-1"></i> Abort Link
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Wrapper explicitly sets 100vh and centers content -->
+    <div class="auth-wrapper animate-page-enter">
+
+        <!-- Background Layer: Zero interference with layout -->
+        <div class="auth-background">
+            <div class="ai-grid"></div>
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+            <div class="data-line" style="left: 10%; animation-delay: 0s;"></div>
+            <div class="data-line" style="left: 50%; animation-delay: 1.5s;"></div>
+            <div class="data-line" style="left: 85%; animation-delay: 2.2s;"></div>
+        </div>
+
+        <!-- Single Authorized Card Layout -->
+        <div class="auth-card animate-float">
+
+            <div class="text-center mb-6">
+                <div
+                    class="inline-flex items-center justify-center p-2 rounded-full bg-neonBlue/10 border border-neonBlue/30 mb-3 animate-pulse-glow">
+                    <i class="fa-solid fa-fingerprint text-2xl text-neonBlue"></i>
+                </div>
+                <h1 class="font-heading text-2xl font-extrabold tracking-tight mb-1 uppercase text-gradient"
+                    th:text="${title}">
+                    Title
+                </h1>
+            </div>
+
+            <form th:id="${formId}">
+                <!-- Content injection point -->
+                <th:block th:include="${content}"></th:block>
+
+                <!-- Shared Submit Button -->
+                <button type="submit" id="submitBtn" class="neon-btn mt-6">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span id="btnText" th:text="${submitText}">Submit</span>
+                </button>
+            </form>
+
+            <div class="mt-6 text-center">
+                <p class="font-sans text-xs text-gray-400">
+                    <span th:text="${footerText}">Footer Text</span>
+                    <a th:href="${footerLink}"
+                        class="text-neonBlue hover:text-neonPurple font-semibold tracking-wide transition-colors ml-1 uppercase"
+                        style="text-shadow: 0 0 5px rgba(0,240,255,0.5);">
+                        <span th:text="${footerLinkText}">Link Text</span>
+                        <i class="fa-solid fa-arrow-right-to-bracket ml-1"></i>
+                    </a>
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- SweetAlert configuration is global for both pages -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        const cyberPopupConfig = {
+            background: 'rgba(5, 8, 22, 0.95)',
+            backdrop: 'rgba(0, 0, 0, 0.7)',
+            color: '#00F0FF',
+            confirmButtonColor: '#8A2BE2',
+            customClass: {
+                popup: 'border border-neonBlue shadow-[0_0_30px_rgba(0,240,255,0.3)] backdrop-blur-xl rounded-xl',
+                title: 'font-heading tracking-widest uppercase text-gradient',
+                content: 'font-sans text-gray-300',
+                confirmButton: 'font-heading font-bold uppercase tracking-wider neon-btn px-8'
+            }
+        };
+
+        // Form Submission is defined in the child pages to handle their specific APIs
+    </script>
+</body>
+
+</html>
